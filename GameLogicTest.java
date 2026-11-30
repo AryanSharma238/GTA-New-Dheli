@@ -1,12 +1,13 @@
 public class GameLogicTest {
     public static void main(String[] args) {
-        ScrollingWorld levelOne = new ScrollingWorld(1);
-        ScrollingWorld levelTwo = new ScrollingWorld(2);
-        ScrollingWorld levelThree = new ScrollingWorld(3);
-        if (levelOne.blocks.size() != 6 || levelTwo.blocks.size() != 6 || levelThree.blocks.size() != 6) throw new AssertionError();
-        levelOne.player.onGround = true;
-        levelOne.player.jump();
-        if (levelOne.player.vy >= 0) throw new AssertionError();
+        World one = new Level1World();
+        World two = new Level2World();
+        World three = new Level3World();
+        if (one.getPlayer().getX() != 90) throw new AssertionError();
+        if (two.isFinished() || three.isFinished()) throw new AssertionError();
+        one.getPlayer().onGround = true;
+        one.getPlayer().jump();
+        if (one.getPlayer().ySpeed >= 0) throw new AssertionError();
         System.out.println("Game logic checks passed.");
     }
 }
