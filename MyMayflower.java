@@ -1,12 +1,17 @@
 import java.awt.*;
 import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import javax.imageio.ImageIO;
 import javax.swing.*;
 
 public class MyMayflower extends JPanel implements ActionListener, KeyListener, MouseListener {
-    private String screen = "title";
+    private enum Screen { TITLE, SELECT, PLAY, PAUSE, WIN }
+    private Screen screen = Screen.TITLE;
     private World world;
     private boolean left;
     private boolean right;
+    private BufferedImage titleImage = loadImage("images/backgrounds/india-title.png");
 
     public MyMayflower() {
         setFocusable(true);
@@ -16,9 +21,9 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     }
 
     public void actionPerformed(ActionEvent event) {
-        if (screen.equals("play")) {
+        if (screen == Screen.PLAY) {
             world.act(left, right);
-            if (world.isFinished()) screen = "win";
+            if (world.isFinished()) screen = Screen.WIN;
         }
         repaint();
     }
@@ -26,53 +31,86 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     public void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
         Graphics2D g = (Graphics2D) graphics;
-        if (screen.equals("title")) new TitleWorld().draw(g);
-        else if (screen.equals("select")) new LevelSelectWorld().draw(g);
-        else if (screen.equals("win")) new WinWorld().draw(g);
+        if (screen == Screen.TITLE) drawTitle(g);
+        else if (screen == Screen.SELECT) drawSelect(g);
+        else if (screen == Screen.WIN) drawWin(g);
         else {
             world.draw(g);
-            if (screen.equals("pause")) new PauseWorld().draw(g);
+            if (screen == Screen.PAUSE) drawPause(g);
         }
     }
 
-    private void startLevel(int level) {
-        if (level == 1) world = new Level1World();
-        if (level == 3) world = new Level3World();
-        screen = "play";
+    private void drawTitle(Graphics2D g) {
+        g.drawImage(titleImage, 0, 0, 960, 640, null);
+        g.setColor(new Color(0, 0, 0, 140));
+        g.fillRoundRect(240, 155, 480, 245, 25, 25);
+        text(g, "GTA NEW DELHI", 260, 48, Color.WHITE);
+        text(g, "Press SPACE to Start", 340, 26, new Color(255, 232, 151));
+        text(g, "A / D or arrows to move     Up Arrow to jump", 380, 16, Color.WHITE);
+    }
+
+    private void drawSelect(Graphics2D g) {
+        g.drawImage(titleImage, 0, 0, 960, 640, null);
+        g.setColor(new Color(0, 0, 0, 150));
+        g.fillRoundRect(290, 115, 380, 405, 20, 20);
+        text(g, "LEVELS", 180, 35, Color.WHITE);
+        button(g, 355, 230, "LEVEL 1");
+        button(g, 355, 405, "LEVEL CREATOR");
+        text(g, "Level Creator is coming later", 475, 15, Color.WHITE);
+    }
+
+    private void drawPause(Graphics2D g) {
+        g.setColor(new Color(0, 0, 0, 160));
+        g.fillRect(0, 0, 960, 640);
+        g.setColor(new Color(250, 250, 250));
+        g.fillRoundRect(330, 185, 300, 250, 20, 20);
+        text(g, "PAUSED", 245, 35, Color.BLACK);
+        button(g, 355, 300, "HOME");
+        text(g, "Press P to continue", 400, 16, Color.DARK_GRAY);
+    }
+
+    private void drawWin(Graphics2D g) {
+        g.drawImage(titleImage, 0, 0, 960, 640, null);
+        g.setColor(new Color(0, 0, 0, 150));
+        g.fillRoundRect(240, 180, 480, 220, 25, 25);
+        text(g, "LEVEL 1 COMPLETE", 265, 42, Color.WHITE);
+        text(g, "Press SPACE to go home", 330, 23, new Color(255, 232, 151));
+    }
+
+    private void button(Graphics2D g, int x, int y, String words) {
+        g.setColor(Color.WHITE);
+        g.fillRoundRect(x, y, 250, 70, 12, 12);
+        g.setColor(Color.BLACK);
+        g.drawRoundRect(x, y, 250, 70, 12, 12);
+        g.setFont(new Font("Arial", Font.BOLD, 23));
+        g.drawString(words, x + (250 - g.getFontMetrics().stringWidth(words)) / 2, y + 44);
+    }
+
+    private void text(Graphics2D g, String words, int y, int size, Color color) {
+        g.setFont(new Font("Arial", Font.BOLD, size));
+        g.setColor(color);
+        g.drawString(words, (960 - g.getFontMetrics().stringWidth(words)) / 2, y);
     }
 
     public void keyPressed(KeyEvent event) {
         int key = event.getKeyCode();
         if (key == KeyEvent.VK_A || key == KeyEvent.VK_LEFT) left = true;
         if (key == KeyEvent.VK_D || key == KeyEvent.VK_RIGHT) right = true;
-        if (screen.equals("title") && key == KeyEvent.VK_SPACE) screen = "select";
-        else if (screen.equals("select") && (key == KeyEvent.VK_1 || key == KeyEvent.VK_3)) startLevel(key - KeyEvent.VK_0);
-        else if (screen.equals("play") && key == KeyEvent.VK_UP) world.getPlayer().jump();
-        else if (screen.equals("play") && key == KeyEvent.VK_P) screen = "pause";
-        else if (screen.equals("pause") && key == KeyEvent.VK_P) screen = "play";
-        else if (screen.equals("win") && key == KeyEvent.VK_SPACE) screen = "select";
+        if (screen == Screen.TITLE && key == KeyEvent.VK_SPACE) screen = Screen.SELECT;
+        else if (screen == Screen.SELECT && key == KeyEvent.VK_1) startLevel();
+        else if (screen == Screen.PLAY && key == KeyEvent.VK_UP) world.getPlayer().jump();
+        else if (screen == Screen.PLAY && key == KeyEvent.VK_P) screen = Screen.PAUSE;
+        else if (screen == Screen.PAUSE && key == KeyEvent.VK_P) screen = Screen.PLAY;
+        else if (screen == Screen.WIN && key == KeyEvent.VK_SPACE) screen = Screen.TITLE;
     }
 
-    public void keyReleased(KeyEvent event) {
-        int key = event.getKeyCode();
-        if (key == KeyEvent.VK_A || key == KeyEvent.VK_LEFT) left = false;
-        if (key == KeyEvent.VK_D || key == KeyEvent.VK_RIGHT) right = false;
-    }
-
-    public void mousePressed(MouseEvent event) {
-        requestFocusInWindow();
-        int x = event.getX();
-        int y = event.getY();
-        if (screen.equals("select") && x >= 315 && x <= 645) {
-            if (y >= 170 && y <= 240) startLevel(1);
-            else if (y >= 290 && y <= 360) startLevel(3);
-        } else if (screen.equals("play") && x >= 875 && y <= 65) screen = "pause";
-        else if (screen.equals("pause") && x >= 355 && x <= 605 && y >= 300 && y <= 370) screen = "title";
-    }
-
+    private void startLevel() { world = new World(); screen = Screen.PLAY; }
+    public void keyReleased(KeyEvent event) { if (event.getKeyCode() == KeyEvent.VK_A || event.getKeyCode() == KeyEvent.VK_LEFT) left = false; if (event.getKeyCode() == KeyEvent.VK_D || event.getKeyCode() == KeyEvent.VK_RIGHT) right = false; }
+    public void mousePressed(MouseEvent event) { requestFocusInWindow(); int x = event.getX(); int y = event.getY(); if (screen == Screen.SELECT && x >= 355 && x <= 605 && y >= 230 && y <= 300) startLevel(); else if (screen == Screen.PLAY && x >= 855 && y <= 70) screen = Screen.PAUSE; else if (screen == Screen.PAUSE && x >= 355 && x <= 605 && y >= 300 && y <= 370) screen = Screen.TITLE; }
     public void keyTyped(KeyEvent event) { }
     public void mouseClicked(MouseEvent event) { }
     public void mouseReleased(MouseEvent event) { }
     public void mouseEntered(MouseEvent event) { }
     public void mouseExited(MouseEvent event) { }
+    private BufferedImage loadImage(String name) { try { return ImageIO.read(new File(name)); } catch (Exception event) { return null; } }
 }
