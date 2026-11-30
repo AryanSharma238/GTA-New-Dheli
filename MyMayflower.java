@@ -37,7 +37,6 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
 
     private void startLevel(int level) {
         if (level == 1) world = new Level1World();
-        if (level == 2) world = new Level2World();
         if (level == 3) world = new Level3World();
         screen = "play";
     }
@@ -47,7 +46,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         if (key == KeyEvent.VK_A || key == KeyEvent.VK_LEFT) left = true;
         if (key == KeyEvent.VK_D || key == KeyEvent.VK_RIGHT) right = true;
         if (screen.equals("title") && key == KeyEvent.VK_SPACE) screen = "select";
-        else if (screen.equals("select") && key >= KeyEvent.VK_1 && key <= KeyEvent.VK_3) startLevel(key - KeyEvent.VK_0);
+        else if (screen.equals("select") && (key == KeyEvent.VK_1 || key == KeyEvent.VK_3)) startLevel(key - KeyEvent.VK_0);
         else if (screen.equals("play") && key == KeyEvent.VK_UP) world.getPlayer().jump();
         else if (screen.equals("play") && key == KeyEvent.VK_P) screen = "pause";
         else if (screen.equals("pause") && key == KeyEvent.VK_P) screen = "play";
@@ -65,9 +64,8 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         int x = event.getX();
         int y = event.getY();
         if (screen.equals("select") && x >= 315 && x <= 645) {
-            if (y >= 145 && y <= 227) startLevel(1);
-            else if (y >= 270 && y <= 352) startLevel(2);
-            else if (y >= 395 && y <= 477) startLevel(3);
+            if (y >= 170 && y <= 240) startLevel(1);
+            else if (y >= 290 && y <= 360) startLevel(3);
         } else if (screen.equals("play") && x >= 875 && y <= 65) screen = "pause";
         else if (screen.equals("pause") && x >= 355 && x <= 605 && y >= 300 && y <= 370) screen = "title";
     }
