@@ -37,6 +37,9 @@ public class Player {
     public void jump() { if (onGround) { ySpeed = -19; onGround = false; } }
     public void reset() { x = 120; y = 350; ySpeed = 0; }
     public int getX() { return x; }
+    public int getBottom() { return y + 150; }
+    public double getYSpeed() { return ySpeed; }
+    public void bounce() { ySpeed = -13; }
     public Rectangle getBounds() { return new Rectangle(x + 22, y + 12, 70, 135); }
 
     public void draw(Graphics2D g) {

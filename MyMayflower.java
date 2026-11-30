@@ -54,9 +54,10 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         g.setColor(new Color(0, 0, 0, 150));
         g.fillRoundRect(290, 115, 380, 405, 20, 20);
         text(g, "LEVELS", 180, 35, Color.WHITE);
-        button(g, 355, 230, "LEVEL 1");
-        button(g, 355, 405, "LEVEL CREATOR");
-        text(g, "Level Creator is coming later", 475, 15, Color.WHITE);
+        button(g, 355, 210, "LEVEL 1");
+        button(g, 355, 310, "LEVEL 2");
+        button(g, 355, 430, "LEVEL CREATOR");
+        text(g, "Level Creator is coming later", 515, 15, Color.WHITE);
     }
 
     private void drawPause(Graphics2D g) {
@@ -73,8 +74,8 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         g.drawImage(titleImage, 0, 0, 960, 640, null);
         g.setColor(new Color(0, 0, 0, 150));
         g.fillRoundRect(240, 180, 480, 220, 25, 25);
-        text(g, "LEVEL 1 COMPLETE", 265, 42, Color.WHITE);
-        text(g, "Press SPACE to go home", 330, 23, new Color(255, 232, 151));
+        text(g, "LEVEL " + world.getLevel() + " COMPLETE", 265, 42, Color.WHITE);
+        text(g, "Press SPACE for level select", 330, 23, new Color(255, 232, 151));
     }
 
     private void button(Graphics2D g, int x, int y, String words) {
@@ -97,16 +98,26 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         if (key == KeyEvent.VK_A || key == KeyEvent.VK_LEFT) left = true;
         if (key == KeyEvent.VK_D || key == KeyEvent.VK_RIGHT) right = true;
         if (screen == Screen.TITLE && key == KeyEvent.VK_SPACE) screen = Screen.SELECT;
-        else if (screen == Screen.SELECT && key == KeyEvent.VK_1) startLevel();
+        else if (screen == Screen.SELECT && key == KeyEvent.VK_1) startLevel(1);
+        else if (screen == Screen.SELECT && key == KeyEvent.VK_2) startLevel(2);
         else if (screen == Screen.PLAY && key == KeyEvent.VK_UP) world.getPlayer().jump();
         else if (screen == Screen.PLAY && key == KeyEvent.VK_P) screen = Screen.PAUSE;
         else if (screen == Screen.PAUSE && key == KeyEvent.VK_P) screen = Screen.PLAY;
-        else if (screen == Screen.WIN && key == KeyEvent.VK_SPACE) screen = Screen.TITLE;
+        else if (screen == Screen.WIN && key == KeyEvent.VK_SPACE) screen = Screen.SELECT;
     }
 
-    private void startLevel() { world = new World(); screen = Screen.PLAY; }
+    private void startLevel(int level) { world = new World(level); screen = Screen.PLAY; }
     public void keyReleased(KeyEvent event) { if (event.getKeyCode() == KeyEvent.VK_A || event.getKeyCode() == KeyEvent.VK_LEFT) left = false; if (event.getKeyCode() == KeyEvent.VK_D || event.getKeyCode() == KeyEvent.VK_RIGHT) right = false; }
-    public void mousePressed(MouseEvent event) { requestFocusInWindow(); int x = event.getX(); int y = event.getY(); if (screen == Screen.SELECT && x >= 355 && x <= 605 && y >= 230 && y <= 300) startLevel(); else if (screen == Screen.PLAY && x >= 855 && y <= 70) screen = Screen.PAUSE; else if (screen == Screen.PAUSE && x >= 355 && x <= 605 && y >= 300 && y <= 370) screen = Screen.TITLE; }
+    public void mousePressed(MouseEvent event) {
+        requestFocusInWindow();
+        int x = event.getX();
+        int y = event.getY();
+
+        if (screen == Screen.SELECT && x >= 355 && x <= 605 && y >= 210 && y <= 280) startLevel(1);
+        else if (screen == Screen.SELECT && x >= 355 && x <= 605 && y >= 310 && y <= 380) startLevel(2);
+        else if (screen == Screen.PLAY && x >= 855 && y <= 70) screen = Screen.PAUSE;
+        else if (screen == Screen.PAUSE && x >= 355 && x <= 605 && y >= 300 && y <= 370) screen = Screen.TITLE;
+    }
     public void keyTyped(KeyEvent event) { }
     public void mouseClicked(MouseEvent event) { }
     public void mouseReleased(MouseEvent event) { }
