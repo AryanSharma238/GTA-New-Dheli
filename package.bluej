@@ -1,0 +1,11 @@
+#BlueJ package file
+package.numTargets=1
+target1.name=GameRunner
+target1.type=ClassTarget
+target1.x=70
+target1.y=60
+target1.width=160
+target1.height=70
+target1.showInterface=false
+target1.openEditor=false
+target1.visible=true
