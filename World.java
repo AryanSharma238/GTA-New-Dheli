@@ -1,79 +1,210 @@
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.util.ArrayList;
-import javax.imageio.ImageIO;
 
 public class World {
-    private Player player = new Player(120, 350);
+    public static final int BOOST_TICKS = 300, DAMAGE_TICKS = 90;
+    private Player player = new Player(120, 345);
     private ArrayList<Block> blocks = new ArrayList<Block>();
     private ArrayList<Enemy> enemies = new ArrayList<Enemy>();
-    private BufferedImage background = loadImage("images/backgrounds/india-level.png");
-    private int cameraX;
+    private ArrayList<Samosa> samosas = new ArrayList<Samosa>();
+    private BufferedImage background;
+    private int cameraX, level, finishX, health, boostTicks, damageTicks, maxX;
+    private int resetCount;
     private boolean finished;
-    private int level;
+    private int rescueTicks;
 
-    public World(int level) {
+    public World(int level) { this(level, 5); }
+
+    public World(int level, int hearts) {
         this.level = level;
-        blocks.add(new Block(0, 520, 3600, 80));
-        blocks.add(new Block(480, 420, 150, 25));
-        blocks.add(new Block(920, 360, 150, 25));
-        blocks.add(new Block(1450, 430, 180, 25));
-        blocks.add(new Block(2050, 370, 160, 25));
-        enemies.add(new Enemy(650, 480, "spike"));
-        enemies.add(new Enemy(1150, 370, "bell"));
-        if (level == 2) {
-            enemies.add(new Enemy(1720, 480, "spike"));
-            enemies.add(new Enemy(2440, 370, "bell"));
-            enemies.add(new Enemy(2750, 480, "spike"));
+        background = Animation.load(level == 1 ? "images/backgrounds/lava-quarry.png"
+                                                : "images/backgrounds/delhi-street.png");
+        restart();
+        health = hearts;
+    }
+
+    public void restart() {
+        blocks.clear(); enemies.clear(); samosas.clear();
+        if (level == 1) {
+            int[][] platforms = {{0,520,400,120}, {500,480,170,40}, {780,410,180,40},
+                {1050,490,200,40}, {1350,425,200,40}, {1650,520,270,120},
+                {2030,445,180,40}, {2320,380,180,40}, {2600,470,200,40},
+                {2900,420,250,40}, {3250,520,400,120}};
+            for (int[] b : platforms) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            samosas.add(new Samosa(820, 330));
+            samosas.add(new Samosa(1720, 440));
+            samosas.add(new Samosa(2940, 340));
+            finishX = 3450;
+        } else if (level == 2) {
+            int[][] terrain = {{0,550,1000,90}, {1120,550,900,90}, {2140,550,900,90},
+                {3160,550,1240,90}, {410,490,170,60}, {650,420,180,130},
+                {1140,460,190,35}, {1420,310,180,24}, {1750,450,170,100},
+                {2260,480,180,70}, {2510,390,210,160}, {2860,460,180,90},
+                {3350,470,190,80}, {3660,400,180,150}};
+            for (int[] b : terrain) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            enemies.add(new Enemy(1450, 550, 1350, 1710));
+            enemies.add(new Enemy(2550, 390, 2510, 2720));
+            enemies.add(new Enemy(3980, 550, 3860, 4250));
+            samosas.add(new Samosa(710, 340));
+            samosas.add(new Samosa(2310, 400));
+            samosas.add(new Samosa(3710, 320));
+            finishX = 4260;
+        } else {
+            int[][] rooftops = {{0,550,440,90}, {535,470,210,90}, {850,395,200,75},
+                {1155,320,205,75}, {1470,440,310,110}, {1890,510,180,130},
+                {2180,440,250,100}, {2540,355,210,110}, {2850,460,270,110},
+                {3230,550,510,90}};
+            for (int[] b : rooftops) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            enemies.add(new Enemy(1560,440,1480,1770));
+            enemies.add(new Enemy(2910,460,2860,3110));
+            samosas.add(new Samosa(930,305));
+            samosas.add(new Samosa(2240,350));
+            finishX = 3520;
         }
+        health = 5; maxX = 120; cameraX = 0; boostTicks = 0; damageTicks = 0;
+        rescueTicks = 0; finished = false;
+        respawn();
+    }
+
+    private void respawn() {
+        player.place(120, (level == 1 ? 520 : 550) - Player.HEIGHT);
+        boostTicks = 0; cameraX = 0; resetCount++;
     }
 
     public void act(boolean left, boolean right) {
-        player.act(left, right, blocks);
-        for (Enemy enemy : enemies) {
-            enemy.act(player.getX());
-            if (player.getBounds().intersects(enemy.getBounds())) {
-                if (enemy.isBell() && player.getYSpeed() > 0 && player.getBottom() <= enemy.getY() + 35) {
-                    enemy.flatten();
-                    player.bounce();
-                } else {
-                    player.reset();
-                }
-            }
-        }
-        cameraX = Math.max(0, player.getX() - 360);
-        if (player.getX() > 3100) finished = true;
+        if (finished || isDead()) return;
+        if (rescueTicks > 0) rescueTicks--;
+        if (boostTicks > 0) boostTicks--;
+        if (damageTicks > 0) damageTicks--;
+        for (Samosa samosa : samosas) samosa.act();
+        int beforeReset = resetCount;
+        for (Enemy enemy : enemies) enemy.act();
+        if (checkContacts(player.getBottom(), false)) return;
+        player.act(left, right, blocks, isPowered() ? Player.BOOST_SPEED : Player.WALK_SPEED, this);
+        if (resetCount != beforeReset || isDead()) return;
+        checkContacts(player.getBottom(), false);
+        if (resetCount != beforeReset || isDead()) return;
+        maxX = Math.max(maxX, Math.min(player.getX(), finishX));
+        cameraX = Math.max(0, Math.min(player.getX() - 320, finishX - 760));
+        if (player.getX() >= finishX && player.isOnGround()) finished = true;
     }
 
+    public boolean checkContacts(int oldBottom, boolean falling) {
+        Rectangle body = player.getBounds();
+        for (Samosa samosa : samosas) {
+            if (!samosa.isCollected() && body.intersects(samosa.getBounds())) {
+                samosa.collect(); boostTicks = BOOST_TICKS;
+            }
+        }
+        if (level == 1 && player.getBottom() > 580) {
+            bounceFromLava();
+            return true;
+        }
+        if (player.getY() > 700) {
+            if (!isPowered()) health--;
+            if (!isDead()) { respawn(); damageTicks = DAMAGE_TICKS; }
+            return true;
+        }
+        for (Enemy enemy : enemies) {
+            if (!enemy.isAlive() || !body.intersects(enemy.getBounds())) continue;
+            if (falling && player.getYSpeed() > 0 && oldBottom <= enemy.getY()) {
+                enemy.flatten(); player.bounce(enemy.getY());
+                return true;
+            }
+            if (!isPowered() && damageTicks == 0 && rescueTicks == 0) {
+                health--; damageTicks = DAMAGE_TICKS;
+                if (isDead()) return true;
+            }
+        }
+        return false;
+    }
+
+    private void bounceFromLava() {
+        int center = player.getX() + Player.WIDTH / 2;
+        Rectangle nearest = null;
+        int best = Integer.MAX_VALUE;
+        for (Block block : blocks) {
+            Rectangle surface = block.getBounds();
+            int landing = Math.max(surface.x + Player.WIDTH / 2,
+                Math.min(center, surface.x + surface.width - Player.WIDTH / 2));
+            int distance = Math.abs(landing - center);
+            if (distance < best) { nearest = surface; best = distance; }
+        }
+        int x = Math.max(nearest.x, Math.min(player.getX(), nearest.x + nearest.width - Player.WIDTH));
+        player.place(x, nearest.y - Player.HEIGHT);
+        player.bounce(nearest.y);
+        rescueTicks = 48;
+        resetCount++;
+        cameraX = Math.max(0, Math.min(x - 320, finishX - 760));
+    }
+
+    public boolean isDead() { return health <= 0; }
+
     public void draw(Graphics2D g) {
-        int backgroundX = -(cameraX / 6);
-        g.drawImage(background, backgroundX, 0, 960, 540, null);
-        g.drawImage(background, backgroundX + 960, 0, 960, 540, null);
-        g.translate(-cameraX, 0);
-        for (Block block : blocks) block.draw(g);
-        for (Enemy enemy : enemies) enemy.draw(g);
-        player.draw(g);
-        g.setColor(new Color(55, 146, 77));
-        g.fillRect(3150, 360, 8, 160);
-        g.setColor(Color.WHITE);
-        g.fillRoundRect(3158, 360, 80, 38, 8, 8);
+        g.drawImage(background, 0, 0, 960, 640, null);
+        if (level == 3) {
+            g.setColor(new Color(15, 25, 61, 110));
+            g.fillRect(0, 0, 960, 640);
+        }
+        g.setColor(new Color(235, 240, 239, 28));
+        g.fillRect(0, 95, 960, 485);
+        Graphics2D scene = (Graphics2D) g.create();
+        scene.translate(-cameraX, 0);
+        if (level == 1) {
+            scene.setPaint(new GradientPaint(0, 580, new Color(255, 186, 31),
+                                             0, 640, new Color(181, 30, 10)));
+            scene.fillRect(cameraX, 580, 960, 60);
+        } else {
+            scene.setColor(new Color(25, 29, 32));
+            scene.fillRect(cameraX, 610, 960, 30);
+        }
+        for (Block block : blocks) block.draw(scene, level);
+        for (Samosa samosa : samosas) samosa.draw(scene);
+        for (Enemy enemy : enemies) enemy.draw(scene);
+        if (isPowered()) {
+            scene.setColor(new Color(255, 207, 65, 90));
+            scene.fillRoundRect(player.getX() - 10, player.getY() - 8, 66, 191, 30, 30);
+        }
+        if ((damageTicks == 0 || damageTicks % 10 < 6) && (rescueTicks == 0 || rescueTicks % 8 < 4)) player.draw(scene);
+        int floor = level == 1 ? 520 : 550;
+        scene.setColor(new Color(239, 235, 207)); scene.fillRect(finishX + 48, floor - 185, 7, 185);
+        scene.setColor(new Color(24, 111, 77)); scene.fillRect(finishX + 55, floor - 185, 115, 43);
+        scene.setColor(Color.WHITE); scene.setFont(new Font("SansSerif", Font.BOLD, 17));
+        scene.drawString("FINISH", finishX + 70, floor - 157);
+        scene.dispose();
+        drawHud(g);
+    }
+
+    private void drawHud(Graphics2D g) {
         g.setColor(Color.BLACK);
-        g.drawString("FINISH", 3172, 385);
-        g.translate(cameraX, 0);
-        g.setColor(new Color(20, 20, 20, 180));
-        g.fillRoundRect(18, 16, 210, 50, 10, 10);
+        g.fillRect(0, 0, 960, 36);
+        for (int i = 0; i < 5; i++) {
+            int x = 14 + i * 24, y = 10;
+            g.setColor(i < health ? new Color(232, 66, 76) : new Color(65, 65, 65));
+            g.fillOval(x, y, 10, 10);
+            g.fillOval(x + 8, y, 10, 10);
+            g.fillPolygon(new int[]{x, x + 18, x + 9}, new int[]{y + 6, y + 6, y + 19}, 3);
+        }
+        g.setColor(new Color(65, 65, 65));
+        g.fillRect(395, 15, 170, 6);
         g.setColor(Color.WHITE);
-        g.setFont(new Font("Arial", Font.BOLD, 20));
-        g.drawString("LEVEL " + level, 35, 48);
-        g.setColor(Color.WHITE);
-        g.fillRoundRect(855, 16, 85, 50, 10, 10);
-        g.setColor(Color.BLACK);
-        g.drawString("PAUSE", 865, 48);
+        g.fillRect(395, 15, (int)(170 * getProgress()), 6);
+        g.fillPolygon(new int[]{923, 935, 923}, new int[]{10, 18, 26}, 3);
     }
 
     public Player getPlayer() { return player; }
     public boolean isFinished() { return finished; }
     public int getLevel() { return level; }
-    private BufferedImage loadImage(String name) { try { return ImageIO.read(new File(name)); } catch (Exception event) { return null; } }
+    public int getHealth() { return health; }
+    public int getScore() { return maxX - 120; }
+    public double getProgress() { return (maxX - 120.0) / (finishX - 120); }
+    public boolean isPowered() { return boostTicks > 0; }
+    public int getBoostTicks() { return boostTicks; }
+    public int getDamageTicks() { return damageTicks; }
+    public int getResetCount() { return resetCount; }
+    public int getFinishX() { return finishX; }
+    public ArrayList<Block> getBlocks() { return new ArrayList<Block>(blocks); }
+    public ArrayList<Enemy> getEnemies() { return new ArrayList<Enemy>(enemies); }
+    public ArrayList<Samosa> getSamosas() { return new ArrayList<Samosa>(samosas); }
 }
