@@ -1,79 +1,78 @@
-import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
-import javax.imageio.ImageIO;
+import mayflower.MayflowerImage;
 
 public class Animation {
-    private BufferedImage[] frames;
-    private Rectangle[] visible;
-    private int tick;
-    public static final double ARJUN_SCALE = 175.0 / 264;
+    private MayflowerImage[] frames;
+    private int frameRate, currentFrame;
 
-    public Animation(String folder, String name, int count) {
-        frames = new BufferedImage[count];
-        visible = new Rectangle[count];
-        for (int i = 0; i < count; i++) {
-            File file = new File(folder + "/" + name + String.format("%02d.png", i + 1));
-            if (!file.exists()) file = new File(folder + "/" + name + (i + 1) + ".png");
-            frames[i] = load(file.toString());
-            visible[i] = visibleBounds(frames[i]);
+    public Animation(int frameRate, String[] files) {
+        this.frameRate = frameRate;
+        frames = new MayflowerImage[files.length];
+        for (int i = 0; i < files.length; i++) {
+            frames[i] = new MayflowerImage(files[i]);
         }
     }
 
-    public static BufferedImage load(String path) {
-        try {
-            BufferedImage image = ImageIO.read(new File(path));
-            if (image == null) throw new Exception("Unsupported image");
-            return image;
-        } catch (Exception e) {
-            throw new IllegalStateException("Cannot load " + path + ". Run from the repository folder.", e);
-        }
+    public Animation(int frameRate, MayflowerImage[] frames) {
+        this.frameRate = frameRate;
+        this.frames = frames;
     }
 
-    public static Rectangle visibleBounds(BufferedImage image) {
-        int left = image.getWidth(), top = image.getHeight(), right = -1, bottom = -1;
-        for (int y = 0; y < image.getHeight(); y++) {
-            for (int x = 0; x < image.getWidth(); x++) {
-                if ((image.getRGB(x, y) >>> 24) > 32) {
-                    left = Math.min(left, x);
-                    top = Math.min(top, y);
-                    right = Math.max(right, x);
-                    bottom = Math.max(bottom, y);
-                }
+    public int getFrameRate() {
+        return frameRate;
+    }
+
+    public MayflowerImage getNextFrame() {
+        MayflowerImage frame = frames[currentFrame];
+        currentFrame++;
+        if (currentFrame == frames.length) {
+            currentFrame = 0;
+        }
+        return frame;
+    }
+
+    public void trimBottom() {
+        for (MayflowerImage frame : frames) {
+            BufferedImage image = frame.getBufferedImage();
+            int bottom = image.getHeight() - 1;
+            while (bottom > 0 && isEmptyRow(image, bottom)) {
+                bottom--;
+            }
+            if (bottom + 1 < image.getHeight()) {
+                frame.crop(0, 0, image.getWidth(), bottom + 1);
             }
         }
-        return new Rectangle(left, top, right - left + 1, bottom - top + 1);
     }
 
-    public void act() {
-        tick++;
+    private boolean isEmptyRow(BufferedImage image, int row) {
+        for (int x = 0; x < image.getWidth(); x++) {
+            if ((image.getRGB(x, row) >>> 24) > 32) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void reset() {
-        tick = 0;
+        currentFrame = 0;
     }
 
-    public int getFrame() {
-        return (tick / 7) % frames.length;
+    public static String[] getFrameFiles(String folder, String name, int count) {
+        String[] files = new String[count];
+        for (int i = 0; i < files.length; i++) {
+            String prefix = folder + "/" + name;
+            String padded = prefix + String.format("%02d.png", i + 1);
+            if (new File(padded).exists()) {
+                files[i] = padded;
+            } else {
+                files[i] = prefix + (i + 1) + ".png";
+            }
+        }
+        return files;
     }
 
-    public BufferedImage getImage() {
-        return frames[getFrame()];
-    }
-
-    public Rectangle getVisibleBounds() {
-        return new Rectangle(visible[getFrame()]);
-    }
-
-
-    public void drawArjun(Graphics2D g, int centerX, int feetY) {
-        BufferedImage image = getImage();
-        Rectangle bounds = getVisibleBounds();
-        Graphics2D sprite = (Graphics2D) g.create();
-        sprite.translate(centerX - 170 * ARJUN_SCALE,
-                         feetY - (bounds.y + bounds.height) * ARJUN_SCALE);
-        sprite.scale(ARJUN_SCALE, ARJUN_SCALE);
-        sprite.drawImage(image, 0, 0, null);
-        sprite.dispose();
+    public static BufferedImage load(String path) {
+        return new MayflowerImage(path).getBufferedImage();
     }
 }

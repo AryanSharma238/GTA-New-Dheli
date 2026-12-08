@@ -1,8 +1,11 @@
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import mayflower.Actor;
 
-public class World {
+public class World extends mayflower.World {
     public static final int BOOST_TICKS = 300, DAMAGE_TICKS = 90;
     private Player player = new Player(120, 345);
     private ArrayList<Block> blocks = new ArrayList<Block>();
@@ -15,6 +18,7 @@ public class World {
     private int rescueTicks;
     private ArrayList<Block> customBlocks;
     private Point customStart, customFlag;
+    private GameScreen screen;
 
     public World(ArrayList<Block> layout, Point start, Point flag, BufferedImage scenery) {
         customBlocks = new ArrayList<Block>(layout);
@@ -43,6 +47,7 @@ public class World {
     }
 
     public void restart() {
+        removeObjects(getObjects());
         blocks.clear();
         enemies.clear();
         samosas.clear();
@@ -50,22 +55,13 @@ public class World {
             blocks.addAll(customBlocks);
             finishX = customFlag.x;
         } else if (level == 1) {
-            int[][] platforms = {{0,520,400,120}, {500,480,170,40}, {780,410,180,40},
-                {1050,490,200,40}, {1350,425,200,40}, {1650,520,270,120},
-                {2030,445,180,40}, {2320,380,180,40}, {2600,470,200,40},
-                {2900,420,250,40}, {3250,520,400,120}};
-            for (int[] b : platforms) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            TileMap.loadLava(blocks);
             samosas.add(new Samosa(820, 330));
             samosas.add(new Samosa(1720, 440));
             samosas.add(new Samosa(2940, 340));
             finishX = 3450;
         } else if (level == 2) {
-            int[][] terrain = {{0,550,1000,90}, {1120,550,900,90}, {2140,550,900,90},
-                {3160,550,1240,90}, {410,490,170,60}, {650,420,180,130},
-                {1140,460,190,35}, {1420,310,180,24}, {1750,450,170,100},
-                {2260,480,180,70}, {2510,390,210,160}, {2860,460,180,90},
-                {3350,470,190,80}, {3660,400,180,150}};
-            for (int[] b : terrain) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            TileMap.loadStreets(blocks);
             enemies.add(new Enemy(1450, 550, 1350, 1710));
             enemies.add(new Enemy(2550, 390, 2510, 2720));
             enemies.add(new Enemy(3980, 550, 3860, 4250));
@@ -74,11 +70,7 @@ public class World {
             samosas.add(new Samosa(3710, 320));
             finishX = 4260;
         } else {
-            int[][] rooftops = {{0,550,440,90}, {535,470,210,90}, {850,395,200,75},
-                {1155,320,205,75}, {1470,440,310,110}, {1890,510,180,130},
-                {2180,440,250,100}, {2540,355,210,110}, {2850,460,270,110},
-                {3230,550,510,90}};
-            for (int[] b : rooftops) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            TileMap.loadRooftops(blocks);
             enemies.add(new Enemy(1560,440,1480,1770));
             enemies.add(new Enemy(2910,460,2860,3110));
             samosas.add(new Samosa(930,305));
@@ -94,6 +86,44 @@ public class World {
         stompPoints = 0;
         finished = false;
         respawn();
+
+        for (Block block : blocks) {
+            addObject(block, block.getX(), block.getY());
+        }
+        for (Enemy enemy : enemies) {
+            addObject(enemy, enemy.getX(), enemy.getY());
+        }
+        for (Samosa samosa : samosas) {
+            addObject(samosa, samosa.getX(), samosa.getY());
+        }
+        addObject(player, player.getX(), player.getY());
+    }
+
+    public void setScreen(GameScreen screen) {
+        this.screen = screen;
+    }
+
+    public void act() {
+        if (screen != null) {
+            screen.tick();
+        }
+    }
+
+    public void render(Graphics2D g) {
+        if (screen == null) {
+            draw(g);
+        } else {
+            screen.draw(g);
+        }
+    }
+
+    // The world steps its actors in contact-check order and draws them with the camera offset.
+    protected List<Class<? extends Actor>> getActOrder() {
+        return Collections.emptyList();
+    }
+
+    protected List<Class<? extends Actor>> getPaintOrder() {
+        return Collections.emptyList();
     }
 
     private void respawn() {
@@ -128,9 +158,8 @@ public class World {
     }
 
     public boolean checkContacts(int oldBottom, boolean falling) {
-        Rectangle body = player.getBounds();
         for (Samosa samosa : samosas) {
-            if (!samosa.isCollected() && body.intersects(samosa.getBounds())) {
+            if (!samosa.isCollected() && player.isTouching(samosa)) {
                 samosa.collect();
                 boostTicks = BOOST_TICKS;
             }
@@ -145,7 +174,7 @@ public class World {
             return true;
         }
         for (Enemy enemy : enemies) {
-            if (!enemy.isAlive() || !body.intersects(enemy.getBounds())) continue;
+            if (!enemy.isAlive() || !player.isTouching(enemy)) continue;
             if (falling && player.getYSpeed() > 0 && oldBottom <= enemy.getY()) {
                 enemy.flatten();
                 stompPoints += 100;
@@ -200,7 +229,7 @@ public class World {
             scene.setColor(new Color(25, 29, 32));
             scene.fillRect(cameraX, 610, 960, 30);
         }
-        for (Block block : blocks) block.draw(scene, level);
+        for (Block block : blocks) block.draw(scene);
         for (Samosa samosa : samosas) samosa.draw(scene);
         for (Enemy enemy : enemies) enemy.draw(scene);
         if (isPowered()) {

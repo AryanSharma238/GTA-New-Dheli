@@ -14,20 +14,20 @@ public class GameLogicTest {
     private static void tick(World world, int count) {
         for (int i = 0; i < count; i++) world.act(false, false);
     }
-    private static void press(MyMayflower game, int key) {
-        game.keyPressed(new KeyEvent(game, KeyEvent.KEY_PRESSED, 0, 0, key, KeyEvent.CHAR_UNDEFINED));
+    private static void press(GameScreen game, int key) {
+        game.keyPressed(key);
     }
-    private static void release(MyMayflower game, int key) {
-        game.keyReleased(new KeyEvent(game, KeyEvent.KEY_RELEASED, 0, 0, key, KeyEvent.CHAR_UNDEFINED));
+    private static void release(GameScreen game, int key) {
+        game.keyReleased(key);
     }
-    private static void tap(MyMayflower game, int key) { press(game, key); release(game, key); }
-    private static void click(MyMayflower game, int x, int y) {
-        game.mousePressed(new MouseEvent(game, MouseEvent.MOUSE_PRESSED, 0, 0, x, y, 1, false));
+    private static void tap(GameScreen game, int key) { press(game, key); release(game, key); }
+    private static void click(GameScreen game, int x, int y) {
+        game.mousePressed(x, y);
     }
 
-    private static void drag(MyMayflower game, int fromX, int fromY, int x, int y) {
+    private static void drag(GameScreen game, int fromX, int fromY, int x, int y) {
         click(game, fromX, fromY);
-        game.mouseReleased(new MouseEvent(game, MouseEvent.MOUSE_RELEASED, 0, 0, x, y, 1, false));
+        game.mouseReleased(x, y);
     }
 
     private static void physics() {
@@ -140,7 +140,7 @@ public class GameLogicTest {
     }
 
     private static void inputAndMenus() throws Exception {
-        MyMayflower g=new MyMayflower(false);g.setSize(960,640);
+        GameScreen g=new GameScreen();
         check(g.getScreenName().equals("TITLE"),"Home screen");
         tap(g,KeyEvent.VK_SPACE);check(g.getScreenName().equals("SELECT"),"Space opens level selection");
         click(g,400,410);check(g.getScreenName().equals("EDIT"),"Level creator opens");
@@ -154,7 +154,7 @@ public class GameLogicTest {
         check(g.getWorld().getBlocks().size()==1 && g.getWorld().getBlocks().get(0).getBounds().x==80,
             "Only user-placed floor exists");
         g.getWorld().getPlayer().place(200, 520-Player.HEIGHT);
-        g.actionPerformed(null);
+        g.tick();
         check(g.getScreenName().equals("WIN"),"Placed flag completes custom level");
         tap(g,KeyEvent.VK_SPACE);
         check(g.getScreenName().equals("EDIT"),"Finish returns to editor");
@@ -166,36 +166,36 @@ public class GameLogicTest {
         tap(g,KeyEvent.VK_ESCAPE);
         tap(g,KeyEvent.VK_1);check(g.getWorld().getLevel()==1,"Keyboard level one");
         press(g,KeyEvent.VK_UP);
-        for(int i=0;i<100;i++){press(g,KeyEvent.VK_UP);g.actionPerformed(null);}
+        for(int i=0;i<100;i++){press(g,KeyEvent.VK_UP);g.tick();}
         check(g.getWorld().getPlayer().isOnGround(),"Held/repeated UP cannot cause automatic jumps");
-        release(g,KeyEvent.VK_UP);tap(g,KeyEvent.VK_UP);g.actionPerformed(null);
+        release(g,KeyEvent.VK_UP);tap(g,KeyEvent.VK_UP);g.tick();
         check(!g.getWorld().getPlayer().isOnGround(),"New UP press jumps");
         tap(g,KeyEvent.VK_P);check(g.getScreenName().equals("PAUSE"),"P pauses");
         int y=g.getWorld().getPlayer().getY();
-        for(int i=0;i<20;i++)g.actionPerformed(null);
+        for(int i=0;i<20;i++)g.tick();
         check(g.getWorld().getPlayer().getY()==y,"Pause freezes simulation");
         click(g,400,375);check(g.getScreenName().equals("TITLE"),"Pause Home button");
         tap(g,KeyEvent.VK_SPACE);click(g,500,265);
         check(g.getWorld().getLevel()==2 && g.getScreenName().equals("PLAY"),"Mouse level two");
-        press(g,KeyEvent.VK_D);g.actionPerformed(null);g.focusLost(new FocusEvent(g,FocusEvent.FOCUS_LOST));
+        press(g,KeyEvent.VK_D);g.tick();g.focusLost();
         check(g.getScreenName().equals("PAUSE"),"Focus loss automatically pauses");
-        tap(g,KeyEvent.VK_P);int x=g.getWorld().getPlayer().getX();g.actionPerformed(null);
+        tap(g,KeyEvent.VK_P);int x=g.getWorld().getPlayer().getX();g.tick();
         check(g.getWorld().getPlayer().getX()==x,"Focus loss clears movement");
-        release(g,KeyEvent.VK_D);press(g,KeyEvent.VK_D);g.actionPerformed(null);
+        release(g,KeyEvent.VK_D);press(g,KeyEvent.VK_D);g.tick();
         check(g.getWorld().getPlayer().getX()>x,"Movement resumes after fresh press");
-        tap(g,KeyEvent.VK_R);g.actionPerformed(null);
+        tap(g,KeyEvent.VK_R);g.tick();
         check(g.getWorld().getPlayer().getX()==120,"Reset clears held movement");
         release(g,KeyEvent.VK_D);click(g,929,18);check(g.getScreenName().equals("PAUSE"),"Top pause arrow");
         click(g,400,290);check(g.getScreenName().equals("PLAY"),"Continue button");
         Rectangle bell = g.getWorld().getEnemies().get(0).getBounds();
         g.getWorld().getPlayer().place(bell.x, 375);
-        g.actionPerformed(null);
+        g.tick();
         check(g.getWorld().getHealth()==4,"Side contact before level advance");
-        g.getWorld().getPlayer().place(g.getWorld().getFinishX(),375);g.actionPerformed(null);
+        g.getWorld().getPlayer().place(g.getWorld().getFinishX(),375);g.tick();
         check(g.getScreenName().equals("WIN"),"Play to win transition");
         tap(g,KeyEvent.VK_SPACE);check(g.getWorld().getLevel()==3,"Win opens mystery level");
         check(g.getWorld().getHealth()==4,"Remaining hearts carry forward");
-        g.getWorld().getPlayer().place(g.getWorld().getFinishX(),375);g.actionPerformed(null);
+        g.getWorld().getPlayer().place(g.getWorld().getFinishX(),375);g.tick();
         tap(g,KeyEvent.VK_SPACE);check(g.getScreenName().equals("SELECT"),"Final win returns to selector");
         tap(g,KeyEvent.VK_1);check(g.getWorld().getHealth()==5 && g.getWorld().getScore()==0,"New level clears old run state");
     }
@@ -221,17 +221,17 @@ public class GameLogicTest {
 
     private static void render(String folder) throws Exception {
         new File(folder).mkdirs();
-        MyMayflower game=new MyMayflower(false);game.setSize(960,640);
+        GameScreen game=new GameScreen();
         save(game,folder+"/title.png");tap(game,KeyEvent.VK_SPACE);save(game,folder+"/selector.png");
         tap(game,KeyEvent.VK_1);save(game,folder+"/level1.png");
         tap(game,KeyEvent.VK_P);save(game,folder+"/pause.png");click(game,400,375);
         tap(game,KeyEvent.VK_SPACE);tap(game,KeyEvent.VK_2);
-        game.getWorld().getPlayer().place(1350,375);game.actionPerformed(null);
+        game.getWorld().getPlayer().place(1350,375);game.tick();
         save(game,folder+"/level2.png");
     }
-    private static void save(MyMayflower game,String path)throws Exception{
+    private static void save(GameScreen game,String path)throws Exception{
         BufferedImage image=new BufferedImage(960,640,BufferedImage.TYPE_INT_RGB);
-        Graphics2D g=image.createGraphics();game.paint(g);g.dispose();ImageIO.write(image,"png",new File(path));
+        Graphics2D g=image.createGraphics();game.draw(g);g.dispose();ImageIO.write(image,"png",new File(path));
     }
 
     public static void main(String[] args) throws Exception {

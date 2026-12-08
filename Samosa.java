@@ -1,20 +1,27 @@
-import java.awt.*;
-import java.awt.image.BufferedImage;
+import java.awt.Graphics2D;
+import mayflower.MayflowerImage;
 
-public class Samosa {
-    private static final BufferedImage IMAGE = Animation.load("images/items/samosa.png");
-    private int x, baseY, tick;
+public class Samosa extends GameActor {
+    private static final MayflowerImage IMAGE = loadImage();
+    private int baseY, tick;
     private boolean collected;
+
     public Samosa(int x, int y) {
-        this.x = x; baseY = y;
+        super(x, y, 44, 40);
+        baseY = y;
+        setImage(IMAGE);
+    }
+
+    private static MayflowerImage loadImage() {
+        MayflowerImage image = new MayflowerImage("images/items/samosa.png");
+        image.scale(44, 40);
+        return image;
     }
 
     public void act() {
         tick++;
-    }
-
-    public int getY() {
-        return baseY + (int) Math.round(Math.sin(tick * 0.055) * 7);
+        int offset = (int) Math.round(Math.sin(tick * 0.055) * 7);
+        setLocation(getX(), baseY + offset);
     }
 
     public boolean isCollected() {
@@ -25,12 +32,9 @@ public class Samosa {
         collected = true;
     }
 
-    public Rectangle getBounds() {
-        return new Rectangle(x, getY(), 44, 40);
-    }
-
     public void draw(Graphics2D g) {
-        if (collected) return;
-        g.drawImage(IMAGE, x, getY(), 44, 40, null);
+        if (!collected) {
+            super.draw(g);
+        }
     }
 }
