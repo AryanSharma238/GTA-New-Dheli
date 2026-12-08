@@ -8,8 +8,10 @@ public class Enemy {
     private int tick;
 
     public Enemy(int x, int floorY, int leftLimit, int rightLimit) {
-        this.x = x; y = floorY - 150;
-        this.leftLimit = leftLimit; this.rightLimit = rightLimit;
+        this.x = x;
+        y = floorY - 150;
+        this.leftLimit = leftLimit;
+        this.rightLimit = rightLimit;
     }
 
     public void act() {
@@ -20,10 +22,22 @@ public class Enemy {
         tick++;
     }
 
-    public Rectangle getBounds() { return alive ? new Rectangle(x, y, 62, 150) : new Rectangle(); }
-    public int getY() { return y; }
-    public boolean isAlive() { return alive; }
-    public void flatten() { alive = false; flattenedTicks = 24; }
+    public Rectangle getBounds() {
+        return alive ? new Rectangle(x, y, 62, 150) : new Rectangle();
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public boolean isAlive() {
+        return alive;
+    }
+
+    public void flatten() {
+        alive = false; flattenedTicks = 24;
+    }
+
 
     private static final int[][] OUTLINES = {
         {53,9,61,6,70,6,76,9,79,15,79,25,75,33,84,37,89,44,92,54,92,150,73,150,68,126,63,125,59,150,39,150,39,126,40,118,34,119,31,114,30,107,30,98,28,90,30,60,35,46,45,39,54,35,55,31,51,25,51,20,53,16},

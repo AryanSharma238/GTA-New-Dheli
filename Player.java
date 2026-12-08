@@ -14,7 +14,10 @@ public class Player {
     private final Animation jumpLeft = new Animation("images/jump_left", "jump_left_", 8);
     private Animation current = idle;
 
-    public Player(int x, int y) { place(x, y); }
+    public Player(int x, int y) {
+        place(x, y);
+    }
+
 
     public void act(boolean left, boolean right, ArrayList<Block> blocks) {
         act(left, right, blocks, WALK_SPEED, null);
@@ -28,7 +31,10 @@ public class Player {
         for (int i = 0; i < Math.abs(dx); i++) {
             int step = dx > 0 ? 1 : -1;
             x += step;
-            if (x < 0 || blocked(blocks)) { x -= step; break; }
+            if (x < 0 || (world != null && world.isCustom() && x + WIDTH > 960) || blocked(blocks)) {
+                x -= step;
+                break;
+            }
             if (world != null && world.checkContacts(getBottom(), false)) return;
         }
         ySpeed = Math.min(ySpeed + 0.85, 18);
@@ -43,7 +49,8 @@ public class Player {
             if (blocked(blocks)) {
                 y -= step;
                 onGround = step > 0;
-                ySpeed = 0; remainder = 0;
+                ySpeed = 0;
+                remainder = 0;
                 break;
             }
             if (world != null && world.checkContacts(oldBottom, step > 0)) return;
@@ -69,20 +76,57 @@ public class Player {
         if (onGround) { ySpeed = -19; remainder = 0; onGround = false; }
     }
     public void place(int x, int y) {
-        this.x = x; this.y = y; ySpeed = 0; remainder = 0;
-        onGround = false; moving = false; facingLeft = false;
-        previousBottom = getBottom(); current = idle; current.reset();
+        this.x = x;
+        this.y = y;
+        ySpeed = 0;
+        remainder = 0;
+        onGround = false;
+        moving = false;
+        facingLeft = false;
+        previousBottom = getBottom();
+        current = idle;
+        current.reset();
     }
-    public void reset() { place(120, 520 - HEIGHT); }
-    public int getX() { return x; }
-    public int getY() { return y; }
-    public int getBottom() { return y + HEIGHT; }
-    public int getPreviousBottom() { return previousBottom; }
-    public double getYSpeed() { return ySpeed; }
-    public boolean isOnGround() { return onGround; }
+    public void reset() {
+        place(120, 520 - HEIGHT);
+    }
+
+    public int getX() {
+        return x;
+    }
+
+    public int getY() {
+        return y;
+    }
+
+    public int getBottom() {
+        return y + HEIGHT;
+    }
+
+    public int getPreviousBottom() {
+        return previousBottom;
+    }
+
+    public double getYSpeed() {
+        return ySpeed;
+    }
+
+    public boolean isOnGround() {
+        return onGround;
+    }
+
     public void bounce(int top) {
-        y = top - HEIGHT; ySpeed = -13; remainder = 0; onGround = false;
+        y = top - HEIGHT;
+        ySpeed = -13;
+        remainder = 0;
+        onGround = false;
     }
-    public Rectangle getBounds() { return new Rectangle(x, y, WIDTH, HEIGHT); }
-    public void draw(Graphics2D g) { current.drawArjun(g, x + WIDTH / 2, getBottom()); }
+    public Rectangle getBounds() {
+        return new Rectangle(x, y, WIDTH, HEIGHT);
+    }
+
+    public void draw(Graphics2D g) {
+        current.drawArjun(g, x + WIDTH / 2, getBottom());
+    }
+
 }

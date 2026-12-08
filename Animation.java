@@ -35,19 +35,36 @@ public class Animation {
         for (int y = 0; y < image.getHeight(); y++) {
             for (int x = 0; x < image.getWidth(); x++) {
                 if ((image.getRGB(x, y) >>> 24) > 32) {
-                    left = Math.min(left, x); top = Math.min(top, y);
-                    right = Math.max(right, x); bottom = Math.max(bottom, y);
+                    left = Math.min(left, x);
+                    top = Math.min(top, y);
+                    right = Math.max(right, x);
+                    bottom = Math.max(bottom, y);
                 }
             }
         }
         return new Rectangle(left, top, right - left + 1, bottom - top + 1);
     }
 
-    public void act() { tick++; }
-    public void reset() { tick = 0; }
-    public int getFrame() { return (tick / 7) % frames.length; }
-    public BufferedImage getImage() { return frames[getFrame()]; }
-    public Rectangle getVisibleBounds() { return new Rectangle(visible[getFrame()]); }
+    public void act() {
+        tick++;
+    }
+
+    public void reset() {
+        tick = 0;
+    }
+
+    public int getFrame() {
+        return (tick / 7) % frames.length;
+    }
+
+    public BufferedImage getImage() {
+        return frames[getFrame()];
+    }
+
+    public Rectangle getVisibleBounds() {
+        return new Rectangle(visible[getFrame()]);
+    }
+
 
     public void drawArjun(Graphics2D g, int centerX, int feetY) {
         BufferedImage image = getImage();

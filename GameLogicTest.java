@@ -25,6 +25,11 @@ public class GameLogicTest {
         game.mousePressed(new MouseEvent(game, MouseEvent.MOUSE_PRESSED, 0, 0, x, y, 1, false));
     }
 
+    private static void drag(MyMayflower game, int fromX, int fromY, int x, int y) {
+        click(game, fromX, fromY);
+        game.mouseReleased(new MouseEvent(game, MouseEvent.MOUSE_RELEASED, 0, 0, x, y, 1, false));
+    }
+
     private static void physics() {
         ArrayList<Block> blocks = new ArrayList<Block>();
         blocks.add(new Block(0, 520, 2000, 100));
@@ -102,6 +107,9 @@ public class GameLogicTest {
         Rectangle b=e.getBounds();p.place(b.x,b.y-Player.HEIGHT-25);
         for(int i=0;i<15 && e.isAlive();i++)w.act(false,false);
         check(!e.isAlive() && p.getYSpeed()<0 && w.getHealth()==5,"Falling top crossing defeats Bell and bounces harmlessly");
+        check(w.getScore() == p.getX() - 120 + 100, "A stomp adds 100 score points");
+        w.act(false, false);
+        check(w.getScore() == p.getX() - 120 + 100, "A defeated enemy only scores once");
         w=new World(2);p=w.getPlayer();e=w.getEnemies().get(0);b=e.getBounds();
         p.place(b.x,b.y-Player.HEIGHT+12);w.checkContacts(b.y+11,true);
         check(e.isAlive() && w.getHealth()==4,"Near-top side overlap is not a stomp");
@@ -135,7 +143,27 @@ public class GameLogicTest {
         MyMayflower g=new MyMayflower(false);g.setSize(960,640);
         check(g.getScreenName().equals("TITLE"),"Home screen");
         tap(g,KeyEvent.VK_SPACE);check(g.getScreenName().equals("SELECT"),"Space opens level selection");
-        click(g,400,410);check(g.getScreenName().equals("SELECT"),"Creator placeholder preserved");
+        click(g,400,410);check(g.getScreenName().equals("EDIT"),"Level creator opens");
+        click(g,900,20);
+        check(g.getScreenName().equals("EDIT"),"Play requires placed start and flag");
+        drag(g,250,600,80,530);
+        drag(g,450,600,80,490);
+        drag(g,650,600,200,490);
+        click(g,900,20);
+        check(g.getScreenName().equals("PLAY") && g.getWorld().isCustom(),"Play the custom layout");
+        check(g.getWorld().getBlocks().size()==1 && g.getWorld().getBlocks().get(0).getBounds().x==80,
+            "Only user-placed floor exists");
+        g.getWorld().getPlayer().place(200, 520-Player.HEIGHT);
+        g.actionPerformed(null);
+        check(g.getScreenName().equals("WIN"),"Placed flag completes custom level");
+        tap(g,KeyEvent.VK_SPACE);
+        check(g.getScreenName().equals("EDIT"),"Finish returns to editor");
+        drag(g,850,600,100,530);
+        tap(g,KeyEvent.VK_ENTER);
+        check(g.getWorld().getBlocks().isEmpty(),"Eraser removes the floor");
+        click(g,865,18);
+        check(g.getScreenName().equals("EDIT"),"Creator returns directly to editing");
+        tap(g,KeyEvent.VK_ESCAPE);
         tap(g,KeyEvent.VK_1);check(g.getWorld().getLevel()==1,"Keyboard level one");
         press(g,KeyEvent.VK_UP);
         for(int i=0;i<100;i++){press(g,KeyEvent.VK_UP);g.actionPerformed(null);}
