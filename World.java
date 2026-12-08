@@ -54,7 +54,7 @@ public class World {
                 {1050,490,200,40}, {1350,425,200,40}, {1650,520,270,120},
                 {2030,445,180,40}, {2320,380,180,40}, {2600,470,200,40},
                 {2900,420,250,40}, {3250,520,400,120}};
-            for (int[] b : platforms) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            addBlocks(platforms);
             samosas.add(new Samosa(820, 330));
             samosas.add(new Samosa(1720, 440));
             samosas.add(new Samosa(2940, 340));
@@ -65,7 +65,7 @@ public class World {
                 {1140,460,190,35}, {1420,310,180,24}, {1750,450,170,100},
                 {2260,480,180,70}, {2510,390,210,160}, {2860,460,180,90},
                 {3350,470,190,80}, {3660,400,180,150}};
-            for (int[] b : terrain) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            addBlocks(terrain);
             enemies.add(new Enemy(1450, 550, 1350, 1710));
             enemies.add(new Enemy(2550, 390, 2510, 2720));
             enemies.add(new Enemy(3980, 550, 3860, 4250));
@@ -78,7 +78,7 @@ public class World {
                 {1155,320,205,75}, {1470,440,310,110}, {1890,510,180,130},
                 {2180,440,250,100}, {2540,355,210,110}, {2850,460,270,110},
                 {3230,550,510,90}};
-            for (int[] b : rooftops) blocks.add(new Block(b[0], b[1], b[2], b[3]));
+            addBlocks(rooftops);
             enemies.add(new Enemy(1560,440,1480,1770));
             enemies.add(new Enemy(2910,460,2860,3110));
             samosas.add(new Samosa(930,305));
@@ -94,6 +94,13 @@ public class World {
         stompPoints = 0;
         finished = false;
         respawn();
+    }
+
+    private void addBlocks(int[][] layout) {
+        for (int row = 0; row < layout.length; row++) {
+            int[] tile = layout[row];
+            blocks.add(new Block(tile[0], tile[1], tile[2], tile[3]));
+        }
     }
 
     private void respawn() {
@@ -200,7 +207,7 @@ public class World {
             scene.setColor(new Color(25, 29, 32));
             scene.fillRect(cameraX, 610, 960, 30);
         }
-        for (Block block : blocks) block.draw(scene, level);
+        for (Block block : blocks) block.draw(scene);
         for (Samosa samosa : samosas) samosa.draw(scene);
         for (Enemy enemy : enemies) enemy.draw(scene);
         if (isPowered()) {

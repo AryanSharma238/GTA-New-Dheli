@@ -11,7 +11,6 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     private boolean[] keys = new boolean[600];
     private boolean[] blockedKeys = new boolean[600];
     private Timer timer;
-    private final ArrayList<Block> layout = new ArrayList<Block>();
     private enum Piece { PLATFORM, FLOOR, START, FLAG, ERASER }
     private Piece dragging;
     private Point cursor, start, flag;
@@ -19,6 +18,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     private String editorMessage = "";
     private static final int PALETTE_Y = 560;
     private static final int TILE = 40;
+    private int[][] tiles = new int[PALETTE_Y / TILE][960 / TILE];
     private BufferedImage titleImage = Animation.load("images/backgrounds/delhi-home.png");
 
     public MyMayflower() {
@@ -91,7 +91,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     }
 
     private void openCreator() {
-        layout.clear();
+        tiles = new int[PALETTE_Y / TILE][960 / TILE];
         start = null;
         flag = null;
         editorMessage = "";
@@ -107,7 +107,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         g.setColor(new Color(0, 0, 0, 65));
         for (int x = 0; x < 960; x += TILE) g.drawLine(x, TILE, x, PALETTE_Y);
         for (int y = TILE; y < PALETTE_Y; y += TILE) g.drawLine(0, y, 960, y);
-        for (Block block : layout) block.draw(g, 0);
+        for (Block block : makeBlocks()) block.draw(g);
         if (start != null) {
             g.setColor(new Color(45, 109, 192));
             g.fillRect(start.x, start.y - Player.HEIGHT, Player.WIDTH, Player.HEIGHT);
@@ -134,20 +134,31 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         else if (dragging == Piece.ERASER) {
             if (start != null && new Rectangle(start.x, start.y - Player.HEIGHT, Player.WIDTH, Player.HEIGHT).contains(x, y)) start = null;
             if (flag != null && new Rectangle(flag.x, flag.y - 128, 53, 128).contains(x, y)) flag = null;
-            for (int i = layout.size() - 1; i >= 0; i--) {
-                if (layout.get(i).getBounds().contains(x, y)) {
-                    layout.remove(i);
-                }
+            int row = tileY / TILE;
+            int column = tileX / TILE;
+            for (int c = 0; c <= column; c++) {
+                if (c + tiles[row][c] > column) tiles[row][c] = 0;
             }
         } else {
-            int width = dragging == Piece.FLOOR ? 160 : 80;
-            Block newBlock = new Block(tileX, tileY, Math.min(width, 960 - tileX), TILE);
-            for (Block block : layout) {
-                if (block.getBounds().equals(newBlock.getBounds())) return;
-            }
-            layout.add(newBlock);
+            int row = tileY / TILE;
+            int column = tileX / TILE;
+            int width = dragging == Piece.FLOOR ? 4 : 2;
+            tiles[row][column] = Math.min(width, tiles[row].length - column);
         }
         editorMessage = "";
+    }
+
+    private ArrayList<Block> makeBlocks() {
+        ArrayList<Block> blocks = new ArrayList<Block>();
+        for (int row = 0; row < tiles.length; row++) {
+            for (int column = 0; column < tiles[row].length; column++) {
+                int width = tiles[row][column];
+                if (width > 0) {
+                    blocks.add(new Block(column * TILE, row * TILE, width * TILE, TILE));
+                }
+            }
+        }
+        return blocks;
     }
 
     private void playCustom() {
@@ -155,7 +166,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
             editorMessage = "Place a start and a flag.";
             return;
         }
-        world = new World(layout, start, flag, editorBackground);
+        world = new World(makeBlocks(), start, flag, editorBackground);
         world.act(false, false);
         changeScreen(Screen.PLAY);
     }
@@ -179,7 +190,9 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         world.draw(g);
         g.setColor(new Color(0, 0, 0, 225));
         g.fillRect(280, 185, 400, 255);
-        text(g, "Level complete", 247, 36, Color.WHITE);
+        String title = "Level complete";
+        if (world.getLevel() == 3) title = "You Win";
+        text(g, title, 247, 36, Color.WHITE);
         button(g, 355, 270, world.isCustom() ? "Creator" : world.getLevel() < 3 ? "Next Level" : "Level Select");
         button(g, 355, 350, "Home");
     }

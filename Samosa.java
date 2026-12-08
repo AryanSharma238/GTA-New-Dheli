@@ -1,12 +1,12 @@
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-public class Samosa {
+public class Samosa extends Actor {
     private static final BufferedImage IMAGE = Animation.load("images/items/samosa.png");
-    private int x, baseY, tick;
+    private int tick;
     private boolean collected;
     public Samosa(int x, int y) {
-        this.x = x; baseY = y;
+        super(x, y, 44, 40);
     }
 
     public void act() {
@@ -14,7 +14,7 @@ public class Samosa {
     }
 
     public int getY() {
-        return baseY + (int) Math.round(Math.sin(tick * 0.055) * 7);
+        return y + (int) Math.round(Math.sin(tick * 0.055) * 7);
     }
 
     public boolean isCollected() {
@@ -23,10 +23,6 @@ public class Samosa {
 
     public void collect() {
         collected = true;
-    }
-
-    public Rectangle getBounds() {
-        return new Rectangle(x, getY(), 44, 40);
     }
 
     public void draw(Graphics2D g) {

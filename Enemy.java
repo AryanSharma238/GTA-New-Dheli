@@ -1,15 +1,14 @@
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-public class Enemy {
-    private int x, y, leftLimit, rightLimit;
+public class Enemy extends Actor {
+    private int leftLimit, rightLimit;
     private int direction = 1, flattenedTicks;
     private boolean alive = true;
     private int tick;
 
     public Enemy(int x, int floorY, int leftLimit, int rightLimit) {
-        this.x = x;
-        y = floorY - 150;
+        super(x, floorY - 150, 62, 150);
         this.leftLimit = leftLimit;
         this.rightLimit = rightLimit;
     }
@@ -23,11 +22,7 @@ public class Enemy {
     }
 
     public Rectangle getBounds() {
-        return alive ? new Rectangle(x, y, 62, 150) : new Rectangle();
-    }
-
-    public int getY() {
-        return y;
+        return alive ? super.getBounds() : new Rectangle();
     }
 
     public boolean isAlive() {
