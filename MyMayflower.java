@@ -113,6 +113,10 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
             g.fillRect(start.x, start.y - Player.HEIGHT, Player.WIDTH, Player.HEIGHT);
         }
         if (flag != null) World.drawFlag(g, flag.x, flag.y);
+        drawEditorControls(g);
+    }
+
+    private void drawEditorControls(Graphics2D g) {
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, 960, TILE);
         g.fillRect(0, PALETTE_Y, 960, 80);
@@ -134,11 +138,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         if (dragging == Piece.START) start = new Point(Math.min(tileX, 960 - Player.WIDTH), tileY + TILE);
         else if (dragging == Piece.FLAG) flag = new Point(tileX + 10, tileY + TILE);
         else if (dragging == Piece.ERASER) {
-            if (start != null && new Rectangle(start.x, start.y - Player.HEIGHT, Player.WIDTH, Player.HEIGHT).contains(x, y)) start = null;
-            if (flag != null && new Rectangle(flag.x, flag.y - 128, 53, 128).contains(x, y)) flag = null;
-            for (int c = 0; c <= column; c++) {
-                if (c + tileWidth(row, c) > column) tiles[row][c] = null;
-            }
+            erasePiece(x, y, row, column);
         } else {
             if (dragging == Piece.FLOOR) {
                 tiles[row][column] = "floor";
@@ -147,6 +147,20 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
             }
         }
         editorMessage = "";
+    }
+
+    private void erasePiece(int x, int y, int row, int column) {
+        if (start != null) {
+            Rectangle box = new Rectangle(start.x, start.y - Player.HEIGHT, Player.WIDTH, Player.HEIGHT);
+            if (box.contains(x, y)) start = null;
+        }
+        if (flag != null) {
+            Rectangle box = new Rectangle(flag.x, flag.y - 128, 53, 128);
+            if (box.contains(x, y)) flag = null;
+        }
+        for (int c = 0; c <= column; c++) {
+            if (c + tileWidth(row, c) > column) tiles[row][c] = null;
+        }
     }
 
     private int tileWidth(int row, int column) {
@@ -233,7 +247,8 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     }
 
     private void text(Graphics2D g, String words, int y, int size, Color color) {
-        g.setFont(new Font("SansSerif", Font.BOLD, size)); g.setColor(color);
+        g.setFont(new Font("SansSerif", Font.BOLD, size));
+        g.setColor(color);
         g.drawString(words, (960 - g.getFontMetrics().stringWidth(words)) / 2, y);
     }
 
@@ -244,7 +259,8 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         }
     }
     private void changeScreen(Screen next) {
-        clearInput(); screen = next;
+        clearInput();
+        screen = next;
     }
 
     private void startLevel(int level) {
@@ -304,35 +320,58 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     public void mousePressed(MouseEvent event) {
         requestFocusInWindow();
         int x = event.getX(), y = event.getY();
-        if (screen == Screen.SELECT) {
-            if (y >= 240 && y < 305) {
-                if (x >= 85 && x < 335) startLevel(1);
-                else if (x >= 355 && x < 605) startLevel(2);
-                else if (x >= 625 && x < 875) startLevel(3);
-            } else if (x >= 355 && x < 605 && y >= 390 && y < 455)
-                openCreator();
-        } else if (screen == Screen.EDIT) {
-            if (y < TILE && x >= 840) playCustom();
-            else if (y >= PALETTE_Y && x >= 0 && x < 960) {
-                dragging = Piece.values()[x / 192];
-                cursor = event.getPoint();
-            }
-        }
-        else if (screen == Screen.PLAY && world.isCustom() && x >= 828 && x < 904 && y < 36)
-            changeScreen(Screen.EDIT);
-        else if (screen == Screen.PLAY && x >= 904 && y >= 0 && y < 36)
-            changeScreen(Screen.PAUSE);
-        else if ((screen == Screen.WIN || screen == Screen.DEAD) && x >= 355 && x < 605) {
-            if (y >= 270 && y < 335) {
-                if (screen == Screen.WIN) advance();
-                else retry();
-            } else if (y >= 350 && y < 415) changeScreen(Screen.TITLE);
-        }
-        else if (screen == Screen.PAUSE && x >= 355 && x <= 605) {
-            if (y >= 260 && y <= 325) changeScreen(Screen.PLAY);
-            else if (y >= 350 && y <= 415) changeScreen(world.isCustom() ? Screen.EDIT : Screen.TITLE);
+        if (screen == Screen.SELECT) clickSelect(x, y);
+        else if (screen == Screen.EDIT) clickEditor(event);
+        else if (screen == Screen.PLAY) clickPlay(x, y);
+        else if (screen == Screen.PAUSE) clickPause(x, y);
+        else if (screen == Screen.WIN || screen == Screen.DEAD) clickResult(x, y);
+    }
+
+    private void clickSelect(int x, int y) {
+        if (y >= 240 && y < 305) {
+            if (x >= 85 && x < 335) startLevel(1);
+            else if (x >= 355 && x < 605) startLevel(2);
+            else if (x >= 625 && x < 875) startLevel(3);
+        } else if (x >= 355 && x < 605 && y >= 390 && y < 455) {
+            openCreator();
         }
     }
+
+    private void clickEditor(MouseEvent event) {
+        int x = event.getX(), y = event.getY();
+        if (y < TILE && x >= 840) {
+            playCustom();
+        } else if (y >= PALETTE_Y && x >= 0 && x < 960) {
+            dragging = Piece.values()[x / 192];
+            cursor = event.getPoint();
+        }
+    }
+
+    private void clickPlay(int x, int y) {
+        if (y < 0 || y >= 36) return;
+        if (x >= 904) changeScreen(Screen.PAUSE);
+        else if (world.isCustom() && x >= 828) changeScreen(Screen.EDIT);
+    }
+
+    private void clickPause(int x, int y) {
+        if (x < 355 || x > 605) return;
+        if (y >= 260 && y <= 325) changeScreen(Screen.PLAY);
+        else if (y >= 350 && y <= 415) {
+            if (world.isCustom()) changeScreen(Screen.EDIT);
+            else changeScreen(Screen.TITLE);
+        }
+    }
+
+    private void clickResult(int x, int y) {
+        if (x < 355 || x >= 605) return;
+        if (y >= 270 && y < 335) {
+            if (screen == Screen.WIN) advance();
+            else retry();
+        } else if (y >= 350 && y < 415) {
+            changeScreen(Screen.TITLE);
+        }
+    }
+
     public void focusLost(FocusEvent event) {
         clearInput();
         if (screen == Screen.PLAY) changeScreen(Screen.PAUSE);
