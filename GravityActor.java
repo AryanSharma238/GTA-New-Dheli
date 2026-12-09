@@ -10,23 +10,37 @@ public abstract class GravityActor extends Actor {
     }
 
     protected boolean move(int dx, ArrayList<Block> blocks, World world) {
+        if (!moveSideways(dx, blocks, world)) return false;
+        return fall(blocks, world);
+    }
+
+    private boolean moveSideways(int dx, ArrayList<Block> blocks, World world) {
+        int step = Integer.signum(dx);
         for (int i = 0; i < Math.abs(dx); i++) {
-            int step = dx > 0 ? 1 : -1;
             x += step;
-            if (x < 0 || (world != null && world.isCustom() && x + getBounds().width > 960) || blocked(blocks)) {
+            if (outsideLevel(world) || blocked(blocks)) {
                 x -= step;
                 break;
             }
-            if (world != null && world.checkContacts(getBottom(), false)) return false;
+            if (touchHazard(world, getBottom(), false)) return false;
         }
+        return true;
+    }
+
+    private boolean outsideLevel(World world) {
+        if (x < 0) return true;
+        return world != null && world.isCustom() && x + getBounds().width > 960;
+    }
+
+    private boolean fall(ArrayList<Block> blocks, World world) {
         ySpeed = Math.min(ySpeed + 0.85, 18);
         remainder += ySpeed;
         int dy = (int) remainder;
         remainder -= dy;
         onGround = false;
+        int step = Integer.signum(dy);
         for (int i = 0; i < Math.abs(dy); i++) {
             int oldBottom = getBottom();
-            int step = dy > 0 ? 1 : -1;
             y += step;
             if (blocked(blocks)) {
                 y -= step;
@@ -35,7 +49,7 @@ public abstract class GravityActor extends Actor {
                 remainder = 0;
                 break;
             }
-            if (world != null && world.checkContacts(oldBottom, step > 0)) return false;
+            if (touchHazard(world, oldBottom, step > 0)) return false;
         }
         if (!onGround && ySpeed >= 0) {
             y++;
@@ -47,6 +61,10 @@ public abstract class GravityActor extends Actor {
             }
         }
         return true;
+    }
+
+    private boolean touchHazard(World world, int oldBottom, boolean falling) {
+        return world != null && world.checkContacts(oldBottom, falling);
     }
 
     private boolean blocked(ArrayList<Block> blocks) {

@@ -202,7 +202,10 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         String title = "Level complete";
         if (world.getLevel() == 3) title = "You Win";
         text(g, title, 247, 36, Color.WHITE);
-        button(g, 355, 270, world.isCustom() ? "Creator" : world.getLevel() < 3 ? "Next Level" : "Level Select");
+        String next = "Next Level";
+        if (world.isCustom()) next = "Creator";
+        else if (world.getLevel() == 3) next = "Level Select";
+        button(g, 355, 270, next);
         button(g, 355, 350, "Home");
     }
 
@@ -257,21 +260,43 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         int key = event.getKeyCode();
         if (key < 0 || key >= keys.length || blockedKeys[key] || keys[key]) return;
         keys[key] = true;
-        if (screen == Screen.TITLE && key == KeyEvent.VK_SPACE) changeScreen(Screen.SELECT);
-        else if (screen == Screen.SELECT && key == KeyEvent.VK_1) startLevel(1);
-        else if (screen == Screen.SELECT && key == KeyEvent.VK_2) startLevel(2);
-        else if (screen == Screen.SELECT && key == KeyEvent.VK_3) startLevel(3);
-        else if (screen == Screen.EDIT && key == KeyEvent.VK_ENTER) playCustom();
-        else if (screen == Screen.EDIT && key == KeyEvent.VK_ESCAPE) changeScreen(Screen.SELECT);
-        else if (screen == Screen.SELECT && key == KeyEvent.VK_ESCAPE) changeScreen(Screen.TITLE);
-        else if (screen == Screen.PLAY && key == KeyEvent.VK_UP) world.getPlayer().jump();
-        else if (screen == Screen.PLAY && (key == KeyEvent.VK_P || key == KeyEvent.VK_ESCAPE)) changeScreen(Screen.PAUSE);
-        else if (screen == Screen.PLAY && key == KeyEvent.VK_R) { world.restart(); clearInput(); }
-        else if (screen == Screen.PAUSE && (key == KeyEvent.VK_P || key == KeyEvent.VK_ESCAPE)) changeScreen(Screen.PLAY);
-        else if (screen == Screen.WIN && key == KeyEvent.VK_SPACE) advance();
-        else if (screen == Screen.DEAD && (key == KeyEvent.VK_SPACE || key == KeyEvent.VK_R)) retry();
-        else if ((screen == Screen.WIN || screen == Screen.DEAD) && key == KeyEvent.VK_ESCAPE) changeScreen(Screen.TITLE);
+        switch (screen) {
+            case TITLE:
+                if (key == KeyEvent.VK_SPACE) changeScreen(Screen.SELECT);
+                break;
+            case SELECT:
+                if (key >= KeyEvent.VK_1 && key <= KeyEvent.VK_3) {
+                    startLevel(key - KeyEvent.VK_1 + 1);
+                } else if (key == KeyEvent.VK_ESCAPE) {
+                    changeScreen(Screen.TITLE);
+                }
+                break;
+            case EDIT:
+                if (key == KeyEvent.VK_ENTER) playCustom();
+                else if (key == KeyEvent.VK_ESCAPE) changeScreen(Screen.SELECT);
+                break;
+            case PLAY:
+                if (key == KeyEvent.VK_UP) world.getPlayer().jump();
+                else if (key == KeyEvent.VK_P || key == KeyEvent.VK_ESCAPE) changeScreen(Screen.PAUSE);
+                else if (key == KeyEvent.VK_R) {
+                    world.restart();
+                    clearInput();
+                }
+                break;
+            case PAUSE:
+                if (key == KeyEvent.VK_P || key == KeyEvent.VK_ESCAPE) changeScreen(Screen.PLAY);
+                break;
+            case WIN:
+                if (key == KeyEvent.VK_SPACE) advance();
+                else if (key == KeyEvent.VK_ESCAPE) changeScreen(Screen.TITLE);
+                break;
+            case DEAD:
+                if (key == KeyEvent.VK_SPACE || key == KeyEvent.VK_R) retry();
+                else if (key == KeyEvent.VK_ESCAPE) changeScreen(Screen.TITLE);
+                break;
+        }
     }
+
     public void keyReleased(KeyEvent event) {
         int key = event.getKeyCode();
         if (key >= 0 && key < keys.length) { keys[key] = false; blockedKeys[key] = false; }

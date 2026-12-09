@@ -161,7 +161,10 @@ public class World {
         }
         if (player.getY() > 700) {
             if (!isPowered()) health--;
-            if (!isDead()) { respawn(); damageTicks = DAMAGE_TICKS; }
+            if (!isDead()) {
+                respawn();
+                damageTicks = DAMAGE_TICKS;
+            }
             return true;
         }
         for (Enemy enemy : enemies) {
@@ -190,7 +193,10 @@ public class World {
             int landing = Math.max(surface.x + Player.WIDTH / 2,
                 Math.min(center, surface.x + surface.width - Player.WIDTH / 2));
             int distance = Math.abs(landing - center);
-            if (distance < best) { nearest = surface; best = distance; }
+            if (distance < best) {
+                nearest = surface;
+                best = distance;
+            }
         }
         int x = Math.max(nearest.x, Math.min(player.getX(), nearest.x + nearest.width - Player.WIDTH));
         player.place(x, nearest.y - Player.HEIGHT);
