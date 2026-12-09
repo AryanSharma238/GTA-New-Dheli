@@ -87,9 +87,9 @@ public class World {
             {2260,480,180,70}, {2510,390,210,160}, {2860,460,180,90},
             {3350,470,190,80}, {3660,400,180,150}};
         addBlocks(terrain);
-        enemies.add(new Enemy(1450, 550, 1350, 1710));
-        enemies.add(new Enemy(2550, 390, 2510, 2720));
-        enemies.add(new Enemy(3980, 550, 3860, 4250));
+        enemies.add(new Enemy(1450, 550));
+        enemies.add(new Enemy(2550, 390));
+        enemies.add(new Enemy(3980, 550));
         samosas.add(new Samosa(710, 340));
         samosas.add(new Samosa(2310, 400));
         samosas.add(new Samosa(3710, 320));
@@ -102,8 +102,8 @@ public class World {
             {2180,440,250,100}, {2540,355,210,110}, {2850,460,270,110},
             {3230,550,510,90}};
         addBlocks(rooftops);
-        enemies.add(new Enemy(1560,440,1480,1770));
-        enemies.add(new Enemy(2910,460,2860,3110));
+        enemies.add(new Enemy(1560, 440));
+        enemies.add(new Enemy(2910, 460));
         samosas.add(new Samosa(930,305));
         samosas.add(new Samosa(2240,350));
         finishX = 3520;

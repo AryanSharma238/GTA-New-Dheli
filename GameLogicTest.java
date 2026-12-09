@@ -125,16 +125,32 @@ public class GameLogicTest {
         w.restart();check(w.getScore()==0 && w.getProgress()==0,"Full restart clears distance");
         p.place(w.getFinishX(),550-Player.HEIGHT);tick(w,2);
         check(w.isFinished() && w.getProgress()==1,"Finish requires ground and gives full progress");
-        for(int level=1;level<=2;level++){
-            World route=new World(level);
-            for(Enemy bell:route.getEnemies()){
-                for(int i=0;i<500;i++)bell.act();
-                Rectangle body=bell.getBounds();boolean supported=false;
-                for(Block block:route.getBlocks()){
-                    Rectangle ground=block.getBounds();
-                    if(body.y+body.height==ground.y && body.x>=ground.x && body.x+body.width<=ground.x+ground.width)supported=true;
+        for (int level = 2; level <= 3; level++) {
+            World route = new World(level);
+            ArrayList<Block> blocks = route.getBlocks();
+            for (Enemy bell : route.getEnemies()) {
+                int start = bell.getX();
+                int left = start;
+                int right = start;
+                boolean clear = true;
+                for (int i = 0; i < 80; i++) {
+                    bell.act();
+                    Rectangle body = bell.getBounds();
+                    boolean supported = false;
+                    for (Block block : blocks) {
+                        Rectangle ground = block.getBounds();
+                        if (body.intersects(ground)) clear = false;
+                        if (body.y + body.height == ground.y && body.x >= ground.x
+                                && body.x + body.width <= ground.x + ground.width) {
+                            supported = true;
+                        }
+                    }
+                    if (!supported) clear = false;
+                    left = Math.min(left, body.x);
+                    right = Math.max(right, body.x);
                 }
-                check(supported,"Patrol stays on its support surface");
+                check(clear, "Whole patrol stays on clear ground");
+                check(left == start - 40 && right == start + 40, "Enemy patrols around its spawn");
             }
         }
     }

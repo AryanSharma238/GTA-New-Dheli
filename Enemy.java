@@ -2,23 +2,27 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class Enemy extends Actor {
-    private int leftLimit, rightLimit;
+    private static final int PATROL_DISTANCE = 40;
+    private final int startX;
     private int direction = 1, flattenedTicks;
     private boolean alive = true;
     private int tick;
 
-    public Enemy(int x, int floorY, int leftLimit, int rightLimit) {
+    public Enemy(int x, int floorY) {
         super(x, floorY - 150, 62, 150);
-        this.leftLimit = leftLimit;
-        this.rightLimit = rightLimit;
+        startX = x;
     }
 
     public void act() {
-        if (!alive) { if (flattenedTicks > 0) flattenedTicks--; return; }
-        x += direction * 2;
-        if (x <= leftLimit) { x = leftLimit; direction = 1; }
-        if (x + 62 >= rightLimit) { x = rightLimit - 62; direction = -1; }
-        tick++;
+        if (alive) {
+            x += direction * 2;
+            if (x == startX - PATROL_DISTANCE || x == startX + PATROL_DISTANCE) {
+                direction = -direction;
+            }
+            tick++;
+        } else if (flattenedTicks > 0) {
+            flattenedTicks--;
+        }
     }
 
     public Rectangle getBounds() {
@@ -30,7 +34,8 @@ public class Enemy extends Actor {
     }
 
     public void flatten() {
-        alive = false; flattenedTicks = 24;
+        alive = false;
+        flattenedTicks = 24;
     }
 
 
