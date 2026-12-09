@@ -45,7 +45,7 @@ public class Enemy extends Actor {
     private static BufferedImage[] loadCutouts() {
         BufferedImage[] cutouts = new BufferedImage[4];
         for (int frame = 0; frame < cutouts.length; frame++) {
-            BufferedImage source = Animation.load("images/enemies/mrbell/walk-" + (frame + 1) + ".png");
+            BufferedImage source = GameRunner.loadImage("images/enemies/mrbell/walk-" + (frame + 1) + ".png");
             BufferedImage cutout = new BufferedImage(92, 150, BufferedImage.TYPE_INT_ARGB);
             Graphics2D mask = cutout.createGraphics();
             mask.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

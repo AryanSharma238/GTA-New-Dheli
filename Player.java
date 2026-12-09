@@ -1,15 +1,22 @@
 import java.util.ArrayList;
 
-public class Player extends GravityActor {
+public class Player extends MovableAnimatedActor {
     public static final int WIDTH = 46, HEIGHT = 175;
     public static final int WALK_SPEED = 6, BOOST_SPEED = 22;
     private int previousBottom;
-    private boolean facingLeft;
-    private final Animation idle = new Animation("images/idle", "idle_", 8);
-    private final Animation walkRight = new Animation("images/walk_right", "walk_right_", 8);
-    private final Animation walkLeft = new Animation("images/walk_left", "walk_left_", 8);
-    private final Animation jumpRight = new Animation("images/jump_right", "jump_right_", 8);
-    private final Animation jumpLeft = new Animation("images/jump_left", "jump_left_", 8);
+    private final Animation idle = loadAnimation("idle");
+    private final Animation walkRight = loadAnimation("walk_right");
+    private final Animation walkLeft = loadAnimation("walk_left");
+    private final Animation jumpRight = loadAnimation("jump_right");
+    private final Animation jumpLeft = loadAnimation("jump_left");
+
+    private Animation loadAnimation(String name) {
+        String[] files = new String[8];
+        for (int i = 0; i < files.length; i++) {
+            files[i] = "images/" + name + "/" + name + "_0" + (i + 1) + ".png";
+        }
+        return new Animation(7, files);
+    }
 
     public Player(int x, int y) {
         super(x, y, WIDTH, HEIGHT);
@@ -23,13 +30,16 @@ public class Player extends GravityActor {
 
     public void act(boolean left, boolean right, ArrayList<Block> blocks, int speed, World world) {
         previousBottom = getBottom();
-        boolean moving = left != right;
-        if (moving) facingLeft = left;
-        int dx = moving ? (left ? -speed : speed) : 0;
-        if (!move(dx, blocks, world)) return;
-        if (!onGround) setAnimation(facingLeft ? jumpLeft : jumpRight);
-        else if (moving) setAnimation(facingLeft ? walkLeft : walkRight);
-        else setAnimation(idle);
+        if (!walk(left, right, speed, blocks, world)) return;
+
+        if (!isOnGround()) {
+            setAnimation(jumpLeft, jumpRight);
+        } else if (left != right) {
+            setAnimation(walkLeft, walkRight);
+        } else {
+            setAnimation(idle);
+        }
+
         super.act();
     }
 
@@ -40,7 +50,7 @@ public class Player extends GravityActor {
     public void place(int x, int y) {
         setLocation(x, y);
         launch(0);
-        facingLeft = false;
+        faceRight();
         previousBottom = getBottom();
         setAnimation(idle);
         resetAnimation();

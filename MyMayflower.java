@@ -18,8 +18,8 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     private String editorMessage = "";
     private static final int PALETTE_Y = 560;
     private static final int TILE = 40;
-    private int[][] tiles = new int[PALETTE_Y / TILE][960 / TILE];
-    private BufferedImage titleImage = Animation.load("images/backgrounds/delhi-home.png");
+    private String[][] tiles = new String[PALETTE_Y / TILE][960 / TILE];
+    private BufferedImage titleImage = GameRunner.loadImage("images/backgrounds/delhi-home.png");
 
     public MyMayflower() {
         this(true);
@@ -91,13 +91,13 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     }
 
     private void openCreator() {
-        tiles = new int[PALETTE_Y / TILE][960 / TILE];
+        tiles = new String[PALETTE_Y / TILE][960 / TILE];
         start = null;
         flag = null;
         editorMessage = "";
         String[] backgrounds = {"delhi-home.png", "delhi-street.png", "lava-quarry.png"};
         int choice = new java.util.Random().nextInt(backgrounds.length);
-        editorBackground = Animation.load("images/backgrounds/" + backgrounds[choice]);
+        editorBackground = GameRunner.loadImage("images/backgrounds/" + backgrounds[choice]);
         dragging = null;
         changeScreen(Screen.EDIT);
     }
@@ -127,32 +127,41 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
 
     private void dropPiece(int x, int y) {
         if (x < 0 || x >= 960 || y < TILE || y >= PALETTE_Y) return;
-        int tileX = x / TILE * TILE;
-        int tileY = y / TILE * TILE;
+        int column = x / TILE;
+        int row = y / TILE;
+        int tileX = column * TILE;
+        int tileY = row * TILE;
         if (dragging == Piece.START) start = new Point(Math.min(tileX, 960 - Player.WIDTH), tileY + TILE);
         else if (dragging == Piece.FLAG) flag = new Point(tileX + 10, tileY + TILE);
         else if (dragging == Piece.ERASER) {
             if (start != null && new Rectangle(start.x, start.y - Player.HEIGHT, Player.WIDTH, Player.HEIGHT).contains(x, y)) start = null;
             if (flag != null && new Rectangle(flag.x, flag.y - 128, 53, 128).contains(x, y)) flag = null;
-            int row = tileY / TILE;
-            int column = tileX / TILE;
             for (int c = 0; c <= column; c++) {
-                if (c + tiles[row][c] > column) tiles[row][c] = 0;
+                if (c + tileWidth(row, c) > column) tiles[row][c] = null;
             }
         } else {
-            int row = tileY / TILE;
-            int column = tileX / TILE;
-            int width = dragging == Piece.FLOOR ? 4 : 2;
-            tiles[row][column] = Math.min(width, tiles[row].length - column);
+            if (dragging == Piece.FLOOR) {
+                tiles[row][column] = "floor";
+            } else {
+                tiles[row][column] = "platform";
+            }
         }
         editorMessage = "";
+    }
+
+    private int tileWidth(int row, int column) {
+        String tile = tiles[row][column];
+        int columnsLeft = tiles[row].length - column;
+        if ("floor".equals(tile)) return Math.min(4, columnsLeft);
+        if ("platform".equals(tile)) return Math.min(2, columnsLeft);
+        return 0;
     }
 
     private ArrayList<Block> makeBlocks() {
         ArrayList<Block> blocks = new ArrayList<Block>();
         for (int row = 0; row < tiles.length; row++) {
             for (int column = 0; column < tiles[row].length; column++) {
-                int width = tiles[row][column];
+                int width = tileWidth(row, column);
                 if (width > 0) {
                     blocks.add(new Block(column * TILE, row * TILE, width * TILE, TILE));
                 }

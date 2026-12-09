@@ -1,6 +1,6 @@
 import java.awt.Graphics2D;
 
-public abstract class AnimatedActor extends Actor {
+public abstract class AnimatedActor extends GravityActor {
     private Animation animation;
 
     public AnimatedActor(int x, int y, int width, int height) {
@@ -25,6 +25,6 @@ public abstract class AnimatedActor extends Actor {
 
     @Override
     public void draw(Graphics2D g) {
-        animation.drawArjun(g, x + getBounds().width / 2, getBottom());
+        animation.draw(g, x + getBounds().width / 2, getBottom());
     }
 }

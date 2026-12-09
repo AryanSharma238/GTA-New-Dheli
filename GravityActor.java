@@ -1,7 +1,7 @@
 import java.awt.Rectangle;
 import java.util.ArrayList;
 
-public abstract class GravityActor extends AnimatedActor {
+public abstract class GravityActor extends Actor {
     private double ySpeed, remainder;
     protected boolean onGround;
 

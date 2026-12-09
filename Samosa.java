@@ -2,7 +2,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 public class Samosa extends Actor {
-    private static final BufferedImage IMAGE = Animation.load("images/items/samosa.png");
+    private static final BufferedImage IMAGE = GameRunner.loadImage("images/items/samosa.png");
     private int tick;
     private boolean collected;
     public Samosa(int x, int y) {

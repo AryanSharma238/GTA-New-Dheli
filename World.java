@@ -36,7 +36,7 @@ public class World {
 
     public World(int level, int hearts) {
         this.level = level;
-        background = Animation.load(level == 1 ? "images/backgrounds/lava-quarry.png"
+        background = GameRunner.loadImage(level == 1 ? "images/backgrounds/lava-quarry.png"
                                                 : "images/backgrounds/delhi-street.png");
         restart();
         health = hearts;
