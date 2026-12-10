@@ -94,10 +94,14 @@ public class GameLogicTest {
         for(int i=0;i<200;i++){s.act();low=Math.min(low,s.getY());high=Math.max(high,s.getY());}
         check(low==193 && high==207,"Subtle seven-pixel bobbing");
         World lava=new World(1); p=lava.getPlayer(); p.place(480,500); lava.act(false,false);
-        check(lava.getHealth()==5 && p.getX()==500 && p.getYSpeed()<0,"Lava bounces to the nearest platform without damage");
+        check(lava.getHealth()==4 && p.getX()==500 && p.getYSpeed()<0,"Lava costs one heart and bounces to the nearest platform");
         s=lava.getSamosas().get(0);b=s.getBounds();p.place(b.x,b.y);lava.checkContacts(p.getBottom(),false);
         p.place(450,500);lava.act(false,false);
-        check(lava.getHealth()==5 && p.getYSpeed()<0 && lava.isPowered(),"Lava rescue keeps the current boost");
+        check(lava.getHealth()==4 && p.getYSpeed()<0 && lava.isPowered(),"Lava rescue keeps the current boost");
+        World lastHeart = new World(1, 1);
+        lastHeart.getPlayer().place(480, 500);
+        lastHeart.act(false, false);
+        check(lastHeart.isDead(), "Lava can take the last heart");
         w=new World(2);p=w.getPlayer();p.place(1050,710);w.act(false,false);
         check(w.getHealth()==4 && p.getX()==120,"Falling into road gap rescues");
     }
@@ -162,9 +166,9 @@ public class GameLogicTest {
         click(g,400,410);check(g.getScreenName().equals("EDIT"),"Level creator opens");
         click(g,900,20);
         check(g.getScreenName().equals("EDIT"),"Play requires placed start and flag");
-        drag(g,250,600,80,530);
+        drag(g,120,600,80,530);
         drag(g,450,600,80,490);
-        drag(g,650,600,200,490);
+        drag(g,600,600,200,490);
         click(g,900,20);
         check(g.getScreenName().equals("PLAY") && g.getWorld().isCustom(),"Play the custom layout");
         check(g.getWorld().getBlocks().size()==1 && g.getWorld().getBlocks().get(0).getBounds().x==80,

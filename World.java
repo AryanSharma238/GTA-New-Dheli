@@ -173,7 +173,8 @@ public class World {
 
     private boolean checkFall() {
         if (level == 1 && player.getBottom() > 580) {
-            bounceFromLava();
+            if (!isPowered()) health--;
+            if (!isDead()) bounceFromLava();
             return true;
         }
         if (player.getY() > 700) {

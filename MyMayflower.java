@@ -11,7 +11,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     private boolean[] keys = new boolean[600];
     private boolean[] blockedKeys = new boolean[600];
     private Timer timer;
-    private enum Piece { PLATFORM, FLOOR, START, FLAG, ERASER }
+    private enum Piece { BLOCK, START, FLAG, ERASER }
     private Piece dragging;
     private Point cursor, start, flag;
     private BufferedImage editorBackground;
@@ -131,10 +131,10 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     }
 
     private void drawPalette(Graphics2D g) {
-        String[] labels = {"Platform", "Floor", "Start", "Flag", "Eraser"};
+        String[] labels = {"Block", "Start", "Flag", "Eraser"};
         Piece[] pieces = Piece.values();
         for (int i = 0; i < pieces.length; i++) {
-            int x = i * 192 + 96;
+            int x = i * 240 + 120;
             drawPiece(g, pieces[i], x, 582);
             g.setColor(Color.WHITE);
             int width = g.getFontMetrics().stringWidth(labels[i]);
@@ -143,11 +143,9 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     }
 
     private void drawPiece(Graphics2D g, Piece piece, int x, int y) {
-        if (piece == Piece.PLATFORM || piece == Piece.FLOOR) {
-            int width = 30;
-            if (piece == Piece.FLOOR) width = 60;
+        if (piece == Piece.BLOCK) {
             g.setColor(new Color(120, 126, 130));
-            g.fillRect(x - width / 2, y - 5, width, 10);
+            g.fillRect(x - 12, y - 12, 24, 24);
         } else if (piece == Piece.START) {
             g.setColor(new Color(45, 109, 192));
             g.fillRect(x - 6, y - 13, 12, 26);
@@ -176,11 +174,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         else if (dragging == Piece.ERASER) {
             erasePiece(x, y, row, column);
         } else {
-            if (dragging == Piece.FLOOR) {
-                tiles[row][column] = "floor";
-            } else {
-                tiles[row][column] = "platform";
-            }
+            tiles[row][column] = "block";
         }
         editorMessage = "";
     }
@@ -194,26 +188,15 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
             Rectangle box = new Rectangle(flag.x, flag.y - 128, 53, 128);
             if (box.contains(x, y)) flag = null;
         }
-        for (int c = 0; c <= column; c++) {
-            if (c + tileWidth(row, c) > column) tiles[row][c] = null;
-        }
-    }
-
-    private int tileWidth(int row, int column) {
-        String tile = tiles[row][column];
-        int columnsLeft = tiles[row].length - column;
-        if ("floor".equals(tile)) return Math.min(4, columnsLeft);
-        if ("platform".equals(tile)) return Math.min(2, columnsLeft);
-        return 0;
+        tiles[row][column] = null;
     }
 
     private ArrayList<Block> makeBlocks() {
         ArrayList<Block> blocks = new ArrayList<Block>();
         for (int row = 0; row < tiles.length; row++) {
             for (int column = 0; column < tiles[row].length; column++) {
-                int width = tileWidth(row, column);
-                if (width > 0) {
-                    blocks.add(new Block(column * TILE, row * TILE, width * TILE, TILE));
+                if ("block".equals(tiles[row][column])) {
+                    blocks.add(new Block(column * TILE, row * TILE, TILE, TILE));
                 }
             }
         }
@@ -374,7 +357,7 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         if (y < TILE && x >= 840) {
             playCustom();
         } else if (y >= PALETTE_Y && x >= 0 && x < 960) {
-            dragging = Piece.values()[x / 192];
+            dragging = Piece.values()[x / 240];
             cursor = event.getPoint();
         }
     }
