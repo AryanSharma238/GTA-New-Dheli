@@ -124,9 +124,45 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
         g.setFont(new Font("Dialog", Font.PLAIN, 16));
         g.drawString("Play", 874, 25);
         g.drawString(editorMessage, 18, 25);
+        drawPalette(g);
+        if (dragging != null && cursor != null) {
+            drawPiece(g, dragging, cursor.x, cursor.y);
+        }
+    }
+
+    private void drawPalette(Graphics2D g) {
         String[] labels = {"Platform", "Floor", "Start", "Flag", "Eraser"};
-        for (int i = 0; i < labels.length; i++) g.drawString(labels[i], i * 192 + 55, 605);
-        if (dragging != null && cursor != null) g.drawString(labels[dragging.ordinal()], cursor.x + 8, cursor.y);
+        Piece[] pieces = Piece.values();
+        for (int i = 0; i < pieces.length; i++) {
+            int x = i * 192 + 96;
+            drawPiece(g, pieces[i], x, 582);
+            g.setColor(Color.WHITE);
+            int width = g.getFontMetrics().stringWidth(labels[i]);
+            g.drawString(labels[i], x - width / 2, 622);
+        }
+    }
+
+    private void drawPiece(Graphics2D g, Piece piece, int x, int y) {
+        if (piece == Piece.PLATFORM || piece == Piece.FLOOR) {
+            int width = 30;
+            if (piece == Piece.FLOOR) width = 60;
+            g.setColor(new Color(120, 126, 130));
+            g.fillRect(x - width / 2, y - 5, width, 10);
+        } else if (piece == Piece.START) {
+            g.setColor(new Color(45, 109, 192));
+            g.fillRect(x - 6, y - 13, 12, 26);
+        } else if (piece == Piece.FLAG) {
+            g.setColor(Color.LIGHT_GRAY);
+            g.fillRect(x - 9, y - 13, 3, 26);
+            g.setColor(new Color(40, 165, 100));
+            g.fillPolygon(new int[]{x - 6, x + 12, x - 6},
+                          new int[]{y - 13, y - 6, y + 1}, 3);
+        } else {
+            g.setColor(new Color(230, 106, 126));
+            g.fillRect(x - 12, y - 7, 24, 14);
+            g.setColor(Color.WHITE);
+            g.fillRect(x + 4, y - 7, 8, 14);
+        }
     }
 
     private void dropPiece(int x, int y) {
