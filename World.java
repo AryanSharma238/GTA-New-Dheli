@@ -4,7 +4,7 @@ import mayflower.*;
 public class World extends mayflower.World {
     private final Player player = new Player(120, 345);
     private final Level level;
-    private final GameScreen editor;
+    private final LevelCreator editor;
     private Hazards hazards;
     private int farthestX;
     // World Setup
@@ -16,12 +16,11 @@ public class World extends mayflower.World {
         this(new Level(number), null, hearts);
     }
 
-    public World(ArrayList<Block> blocks, int[] start, int[] flag,
-                 MayflowerImage background, GameScreen editor) {
+    public World(ArrayList<Block> blocks, int[] start, int[] flag, MayflowerImage background, LevelCreator editor) {
         this(new Level(blocks, start, flag, background), editor, 5);
     }
 
-    private World(Level level, GameScreen editor, int hearts) {
+    private World(Level level, LevelCreator editor, int hearts) {
         this.level = level;
         this.editor = editor;
         build(hearts);
@@ -130,7 +129,7 @@ public class World extends mayflower.World {
         return editor != null;
     }
 
-    public GameScreen getEditor() {
+    public LevelCreator getEditor() {
         return editor;
     }
     public int getLevel() {

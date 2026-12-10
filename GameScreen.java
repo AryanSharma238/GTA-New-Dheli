@@ -1,22 +1,16 @@
-import java.util.ArrayList;
 import mayflower.*;
 
 public class GameScreen extends mayflower.World {
     // Game Screens
-    public enum Screen { TITLE, SELECT, EDIT, WIN, DEAD }
-    // Level Creator Pieces
-    private enum Piece { BLOCK, START, FLAG, ERASER }
+    public enum Screen {
+        TITLE,
+        SELECT,
+        WIN,
+        DEAD
+    }
 
     private Screen screen;
     private World level;
-    private String[][] tiles;
-    private Block[][] blocks;
-    private int[] start;
-    private int[] flag;
-    private Sprite startIcon;
-    private Sprite flagIcon;
-    private Sprite preview;
-    private Piece dragging;
 
     // Menu Setup
     public GameScreen() {
@@ -41,8 +35,6 @@ public class GameScreen extends mayflower.World {
             button("2  Delhi Streets", 355, 240);
             button("3  Mystery", 625, 240);
             button("Level Creator", 355, 390);
-        } else if (screen == Screen.EDIT) {
-            buildEditor();
         } else {
             showResult();
         }
@@ -88,9 +80,7 @@ public class GameScreen extends mayflower.World {
 
     // Menu Controls
     public void act() {
-        if (screen == Screen.EDIT) {
-            edit();
-        } else if (screen == Screen.TITLE) {
+        if (screen == Screen.TITLE) {
             if (Mayflower.isKeyPressed(Keyboard.KEY_SPACE)) {
                 open(Screen.SELECT);
             }
@@ -106,49 +96,33 @@ public class GameScreen extends mayflower.World {
     }
 
     private void select() {
-        if (Mayflower.isKeyPressed(Keyboard.KEY_1)) {
-            Mayflower.setWorld(new World(1));
-        } else if (Mayflower.isKeyPressed(Keyboard.KEY_2)) {
-            Mayflower.setWorld(new World(2));
-        } else if (Mayflower.isKeyPressed(Keyboard.KEY_3)) {
-            Mayflower.setWorld(new World(3));
+        for (int i = 0; i < 3; i++) {
+            if (Mayflower.isKeyPressed(Keyboard.KEY_1 + i) || clicked(85 + i * 270, 240)) {
+                Mayflower.setWorld(new World(i + 1));
+                return;
+            }
+        }
+        if (clicked(355, 390)) {
+            Mayflower.setWorld(new LevelCreator());
         } else if (Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE)) {
             open(Screen.TITLE);
-        } else if (Mayflower.mousePressed(null)) {
-            MouseInfo mouse = Mayflower.getMouseInfo();
-            int x = mouse.getX();
-            int y = mouse.getY();
-            if (y >= 240 && y < 305) {
-                if (x >= 85 && x < 335) {
-                    Mayflower.setWorld(new World(1));
-                } else if (x >= 355 && x < 605) {
-                    Mayflower.setWorld(new World(2));
-                } else if (x >= 625 && x < 875) {
-                    Mayflower.setWorld(new World(3));
-                }
-            } else if (x >= 355 && x < 605 && y >= 390 && y < 455) {
-                open(Screen.EDIT);
-            }
         }
     }
 
-    private void result() {
-        if (Mayflower.isKeyPressed(Keyboard.KEY_SPACE)) {
-            next();
-        } else if (Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE)) {
-            open(Screen.TITLE);
+    private boolean clicked(int x, int y) {
+        if (!Mayflower.mousePressed(null)) {
+            return false;
         }
-        if (Mayflower.mousePressed(null)) {
-            MouseInfo mouse = Mayflower.getMouseInfo();
-            if (mouse.getX() < 355 || mouse.getX() >= 605) {
-                return;
-            }
-            int y = mouse.getY();
-            if (y >= 270 && y < 335) {
-                next();
-            } else if (y >= 350 && y < 415) {
-                open(Screen.TITLE);
-            }
+        MouseInfo mouse = Mayflower.getMouseInfo();
+        return mouse.getX() >= x && mouse.getX() < x + 250
+                && mouse.getY() >= y && mouse.getY() < y + 65;
+    }
+
+    private void result() {
+        if (clicked(355, 270) || Mayflower.isKeyPressed(Keyboard.KEY_SPACE)) {
+            next();
+        } else if (clicked(355, 350) || Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE)) {
+            open(Screen.TITLE);
         }
     }
 
@@ -165,148 +139,4 @@ public class GameScreen extends mayflower.World {
         }
     }
 
-    // Manual Level Creation
-    private void buildEditor() {
-        String[] files = {
-            "delhi-home.png",
-            "delhi-street.png",
-            "lava-quarry.png"
-        };
-        setBackground(loadBackground(files[Mayflower.getRandomNumber(files.length)]));
-        tiles = new String[14][24];
-        blocks = new Block[14][24];
-        Color line = new Color(0, 0, 0, 90);
-        for (int x = 0; x < 960; x += 40) {
-            addObject(new Sprite(1, 520, line), x, 40);
-        }
-        for (int y = 40; y < 560; y += 40) {
-            addObject(new Sprite(960, 1, line), 0, y);
-        }
-        addObject(new Sprite(960, 40, Color.BLACK), 0, 0);
-        addObject(new Sprite(960, 80, Color.BLACK), 0, 560);
-        showText("Play", 16, 890, 25, Color.WHITE);
-        String[] names = {"Block", "Start", "Flag", "Eraser"};
-        for (int i = 0; i < names.length; i++) {
-            int x = 120 + i * 240;
-            addObject(icon(Piece.values()[i]), x - 12, 570);
-            centerText(names[i], x, 623, 16, Color.WHITE);
-        }
-    }
-
-    private Sprite icon(Piece piece) {
-        if (piece == Piece.FLAG) {
-            Sprite icon = new Sprite("images/game/flag.png");
-            icon.getImage().scale(23, 28);
-            return icon;
-        }
-        if (piece == Piece.START) {
-            return new Sprite(12, 26, Color.BLUE);
-        }
-        if (piece == Piece.ERASER) {
-            return new Sprite(24, 14, Color.RED);
-        }
-        return new Sprite(24, 24, Color.GRAY);
-    }
-
-    // Drag Editor Pieces
-    private void edit() {
-        if (Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE)) {
-            open(Screen.SELECT);
-            return;
-        }
-        MouseInfo mouse = Mayflower.getMouseInfo();
-        int x = mouse.getX();
-        int y = mouse.getY();
-        if (Mayflower.isKeyPressed(Keyboard.KEY_ENTER)
-                || (Mayflower.mousePressed(null) && x >= 840 && y < 40)) {
-            play();
-            return;
-        }
-        if (Mayflower.mousePressed(null) && y >= 560 && x >= 0 && x < 960) {
-            dragging = Piece.values()[x / 240];
-            if (preview != null) {
-                removeObject(preview);
-            }
-            preview = icon(dragging);
-            addObject(preview, x, y);
-        }
-        if (preview != null) {
-            if (Mayflower.mouseDown(null)) {
-                preview.setLocation(x, y);
-            } else {
-                removeObject(preview);
-                preview = null;
-                placePiece(x, y);
-            }
-        }
-    }
-
-    // Place and Erase Pieces
-    private void placePiece(int x, int y) {
-        if (x < 0 || x >= 960 || y < 40 || y >= 560) {
-            return;
-        }
-        int row = y / 40;
-        int col = x / 40;
-        int left = col * 40;
-        int top = row * 40;
-        if (dragging == Piece.BLOCK && tiles[row][col] == null) {
-            tiles[row][col] = "block";
-            Block block = new Block(left, top, 40, 40);
-            blocks[row][col] = block;
-            addObject(block, left, top);
-        } else if (dragging == Piece.START) {
-            if (startIcon != null) {
-                removeObject(startIcon);
-            }
-            start = new int[]{Math.min(left, 960 - Player.WIDTH), top + 40};
-            startIcon = new Sprite(Player.WIDTH, Player.HEIGHT, new Color(45, 109, 192, 160));
-            addObject(startIcon, start[0], start[1] - Player.HEIGHT);
-        } else if (dragging == Piece.FLAG) {
-            if (flagIcon != null) {
-                removeObject(flagIcon);
-            }
-            flag = new int[]{left + 10, top + 40};
-            flagIcon = new Sprite("images/game/flag.png");
-            addObject(flagIcon, flag[0], flag[1] - 128);
-        } else if (dragging == Piece.ERASER) {
-            erase(x, y, row, col);
-        }
-        removeText(190, 25);
-    }
-
-    private void erase(int x, int y, int row, int col) {
-        if (blocks[row][col] != null) {
-            removeObject(blocks[row][col]);
-            blocks[row][col] = null;
-            tiles[row][col] = null;
-        }
-        if (startIcon != null && startIcon.contains(x, y)) {
-            removeObject(startIcon);
-            startIcon = null;
-            start = null;
-        }
-        if (flagIcon != null && flagIcon.contains(x, y)) {
-            removeObject(flagIcon);
-            flagIcon = null;
-            flag = null;
-        }
-    }
-
-    // Play Custom Level
-    private void play() {
-        if (start == null || flag == null) {
-            showText("Place a start and a flag.", 16, 190, 25, Color.WHITE);
-            return;
-        }
-        ArrayList<Block> layout = new ArrayList<Block>();
-        for (int row = 0; row < tiles.length; row++) {
-            for (int col = 0; col < tiles[row].length; col++) {
-                if ("block".equals(tiles[row][col])) {
-                    layout.add(new Block(col * 40, row * 40, 40, 40));
-                }
-            }
-        }
-        Mayflower.setWorld(new World(layout, start, flag, getBackground(), this));
-    }
 }
