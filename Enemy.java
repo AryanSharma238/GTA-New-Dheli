@@ -1,14 +1,17 @@
-import java.awt.*;
-import java.awt.image.BufferedImage;
+import mayflower.MayflowerImage;
 
 public class Enemy extends Actor {
 
-    private static final BufferedImage[] FRAMES = GameRunner.loadBellFrames();
+    private MayflowerImage left = new MayflowerImage("images/game/bell-1.png");
+    private MayflowerImage right = new MayflowerImage("images/game/bell-3.png");
+    private MayflowerImage front = new MayflowerImage("images/game/bell-0.png");
+    private MayflowerImage flat = new MayflowerImage("images/game/bell-0.png");
 
     private static final int PATROL_DISTANCE = 40;
     private final int startX;
 
-    private int direction = 1, flattenedTicks;
+    private int direction = 1;
+    private int flattenedTicks;
     private boolean alive = true;
 
     private int tick;
@@ -16,6 +19,8 @@ public class Enemy extends Actor {
     public Enemy(int x, int floorY) {
         super(x, floorY - 150, 62, 150);
         startX = x;
+        setImage(right);
+        flat.scale(92, 25);
     }
 
     public void act() {
@@ -30,10 +35,6 @@ public class Enemy extends Actor {
         }
     }
 
-    public Rectangle getBounds() {
-        return alive ? super.getBounds() : new Rectangle();
-    }
-
     public boolean isAlive() {
         return alive;
     }
@@ -43,18 +44,23 @@ public class Enemy extends Actor {
         flattenedTicks = 24;
     }
 
-    public void draw(Graphics2D g) {
-        if (!alive && flattenedTicks == 0) {
-            return;
+    public void show(int cameraX) {
+        if (!alive) {
+            if (flattenedTicks == 0) {
+                setLocation(-200, -200);
+            } else {
+                setImage(flat);
+                setLocation(x - cameraX - 29, y + 125);
+            }
+        } else if ((tick / 12) % 3 == 2) {
+            setImage(front);
+            setLocation(x - cameraX - 29, y);
+        } else if (direction < 0) {
+            setImage(left);
+            setLocation(x - cameraX - 11, y);
+        } else {
+            setImage(right);
+            setLocation(x - cameraX - 24, y);
         }
-        int height = alive ? 150 : 25;
-        int frame = direction == 1 ? 3 : 1;
-
-        if ((tick / 12) % 3 == 2) {
-            frame = 0;
-        }
-
-        int offset = frame == 0 ? 29 : frame == 1 ? 11 : 24;
-        g.drawImage(FRAMES[frame], x - offset, y + 150 - height, 92, height, null);
     }
 }

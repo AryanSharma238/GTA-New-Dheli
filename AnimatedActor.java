@@ -1,5 +1,3 @@
-import java.awt.Graphics2D;
-
 public abstract class AnimatedActor extends GravityActor {
 
     private Animation animation;
@@ -20,14 +18,14 @@ public abstract class AnimatedActor extends GravityActor {
         animation.reset();
     }
 
-    @Override
     public void act() {
         animation.act();
-        if (getImage() != animation.getFrame()) setImage(animation.getFrame());
+        if (getImage() != animation.getFrame()) {
+            setImage(animation.getFrame());
+        }
     }
 
-    @Override
-    public void draw(Graphics2D g) {
-        animation.draw(g, x + getBounds().width / 2, getBottom());
+    public void show(int cameraX) {
+        setLocation(getX() - cameraX - 90, getY());
     }
 }

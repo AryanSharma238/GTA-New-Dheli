@@ -2,11 +2,12 @@ import java.util.ArrayList;
 
 public class Player extends MovableAnimatedActor {
 
-    public static final int WIDTH = 46, HEIGHT = 175;
+    public static final int WIDTH = 46;
+    public static final int HEIGHT = 175;
 
-    public static final int WALK_SPEED = 6, BOOST_SPEED = 22;
+    public static final int WALK_SPEED = 6;
+    public static final int BOOST_SPEED = 22;
 
-    private int previousBottom;
     private final Animation idle = loadAnimation("idle");
     private final Animation walkRight = loadAnimation("walk_right");
     private final Animation walkLeft = loadAnimation("walk_left");
@@ -16,7 +17,7 @@ public class Player extends MovableAnimatedActor {
     private Animation loadAnimation(String name) {
         String[] files = new String[8];
         for (int i = 0; i < files.length; i++) {
-            files[i] = "images/" + name + "/" + name + "_0" + (i + 1) + ".png";
+            files[i] = "images/game/" + name + "_0" + (i + 1) + ".png";
         }
         return new Animation(7, files);
     }
@@ -31,7 +32,6 @@ public class Player extends MovableAnimatedActor {
     }
 
     public void act(boolean left, boolean right, ArrayList<Block> blocks, int speed, World world) {
-        previousBottom = getBottom();
 
         if (!walk(left, right, speed, blocks, world)) {
             return;
@@ -55,10 +55,9 @@ public class Player extends MovableAnimatedActor {
     }
 
     public void place(int x, int y) {
-        setLocation(x, y);
+        placeAt(x, y);
         launch(0);
         faceRight();
-        previousBottom = getBottom();
         setAnimation(idle);
         resetAnimation();
     }
@@ -67,12 +66,8 @@ public class Player extends MovableAnimatedActor {
         place(120, 520 - HEIGHT);
     }
 
-    public int getPreviousBottom() {
-        return previousBottom;
-    }
-
     public void bounce(int top) {
-        setLocation(x, top - HEIGHT);
+        placeAt(x, top - HEIGHT);
         launch(-13);
     }
 }

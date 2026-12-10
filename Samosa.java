@@ -1,15 +1,17 @@
-import java.awt.*;
-import java.awt.image.BufferedImage;
+import mayflower.MayflowerImage;
 
 public class Samosa extends Actor {
 
-    private static final BufferedImage IMAGE = GameRunner.loadImage("images/items/samosa.png");
+
 
     private int tick;
     private boolean collected;
 
     public Samosa(int x, int y) {
         super(x, y, 44, 40);
+        MayflowerImage image = new MayflowerImage("images/items/samosa.png");
+        image.scale(44, 40);
+        setImage(image);
     }
 
     public void act() {
@@ -28,10 +30,11 @@ public class Samosa extends Actor {
         collected = true;
     }
 
-    public void draw(Graphics2D g) {
+    public void show(int cameraX) {
         if (collected) {
-            return;
+            setLocation(-200, -200);
+        } else {
+            super.show(cameraX);
         }
-        g.drawImage(IMAGE, x, getY(), 44, 40, null);
     }
 }

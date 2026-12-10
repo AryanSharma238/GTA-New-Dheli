@@ -1,26 +1,18 @@
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
-
 public abstract class Actor extends mayflower.Actor {
-
-    protected int x, y;
-
-    private final int width, height;
+    protected int x;
+    protected int y;
+    private int width;
+    private int height;
 
     public Actor(int x, int y, int width, int height) {
-        setLocation(x, y);
+        placeAt(x, y);
         this.width = width;
         this.height = height;
     }
 
-    public void setLocation(int x, int y) {
+    public void placeAt(int x, int y) {
         this.x = x;
         this.y = y;
-    }
-
-    @Override
-    public void setLocation(double x, double y) {
-        setLocation((int) x, (int) y);
     }
 
     public int getX() {
@@ -31,16 +23,31 @@ public abstract class Actor extends mayflower.Actor {
         return y;
     }
 
+    public int getWidth() {
+        return width;
+    }
+
+    public int getHeight() {
+        return height;
+    }
+
     public int getBottom() {
         return getY() + height;
     }
 
-    public Rectangle getBounds() {
-        return new Rectangle(getX(), getY(), width, height);
+    public boolean touches(Actor other) {
+        return touches(other.getX(), other.getY(), other.getWidth(), other.getHeight());
+    }
+
+    public boolean touches(int left, int top, int width, int height) {
+        return x < left + width && x + this.width > left
+                && getY() < top + height && getBottom() > top;
+    }
+
+    public void show(int cameraX) {
+        setLocation(x - cameraX, getY());
     }
 
     public void act() {
     }
-
-    public abstract void draw(Graphics2D g);
 }
