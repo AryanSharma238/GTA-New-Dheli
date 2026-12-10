@@ -6,6 +6,7 @@ public abstract class AnimatedActor extends GravityActor {
         super(x, y, width, height);
     }
 
+    // Choose Animation
     protected void setAnimation(Animation next) {
         if (animation != next) {
             animation = next;
@@ -18,6 +19,7 @@ public abstract class AnimatedActor extends GravityActor {
         animation.reset();
     }
 
+    // Update the Frame
     public void act() {
         animation.act();
         if (getImage() != animation.getFrame()) {

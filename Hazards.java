@@ -10,6 +10,7 @@ public class Hazards {
     private int damageTicks;
     private int rescueTicks;
 
+    // Player Health
     public Hazards(Level level, Player player, int hearts) {
         this.level = level;
         this.player = player;
@@ -23,6 +24,7 @@ public class Hazards {
         rescued = true;
     }
 
+    // Power and Damage Timers
     public void act() {
         rescued = false;
         if (boostTicks > 0) {
@@ -50,6 +52,7 @@ public class Hazards {
         return damageTicks % 10 < 6 && rescueTicks % 8 < 4;
     }
 
+    // Contact Checks
     public boolean checkContacts(int oldBottom, boolean falling) {
         collectSamosas();
         if (checkFall()) {
@@ -58,15 +61,18 @@ public class Hazards {
         return checkEnemies(oldBottom, falling);
     }
 
+    // Samosa Bonus
     private void collectSamosas() {
         for (Samosa samosa : level.samosas) {
             if (!samosa.isCollected() && player.touches(samosa)) {
                 samosa.collect();
+                bonus += 50;
                 boostTicks = BOOST_TICKS;
             }
         }
     }
 
+    // Lava and Falls
     private boolean checkFall() {
         if (level.number == 1 && player.getBottom() > 580) {
             if (!isPowered()) {
@@ -90,6 +96,7 @@ public class Hazards {
         return false;
     }
 
+    // Enemy Damage
     private boolean checkEnemies(int oldBottom, boolean falling) {
         for (Enemy enemy : level.enemies) {
             if (!enemy.isAlive() || !player.touches(enemy)) {
@@ -112,6 +119,7 @@ public class Hazards {
         return false;
     }
 
+    // Lava Rescue
     private void bounceFromLava() {
         int center = player.getX() + Player.WIDTH / 2;
         Block nearest = level.blocks.get(0);

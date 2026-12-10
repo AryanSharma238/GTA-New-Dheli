@@ -10,6 +10,7 @@ public abstract class GravityActor extends Actor {
         super(x, y, width, height);
     }
 
+    // Movement and Gravity
     protected boolean move(int dx, ArrayList<Block> blocks, World world) {
         if (!moveSideways(dx, blocks, world)) {
             return false;
@@ -17,6 +18,7 @@ public abstract class GravityActor extends Actor {
         return fall(blocks, world);
     }
 
+    // Side Movement
     private boolean moveSideways(int dx, ArrayList<Block> blocks, World world) {
         int step = 1;
         if (dx < 0) {
@@ -42,6 +44,7 @@ public abstract class GravityActor extends Actor {
         return world != null && world.isCustom() && x + getWidth() > 960;
     }
 
+    // Fall and Land
     private boolean fall(ArrayList<Block> blocks, World world) {
         ySpeed = Math.min(ySpeed + 0.85, 18);
         remainder += ySpeed;
@@ -86,6 +89,7 @@ public abstract class GravityActor extends Actor {
         return world != null && world.checkContacts(oldBottom, falling);
     }
 
+    // Solid Blocks
     private boolean blocked(ArrayList<Block> blocks) {
         for (Block block : blocks) {
             if (touches(block)) {

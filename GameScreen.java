@@ -6,7 +6,9 @@ import mayflower.MayflowerImage;
 import mayflower.MouseInfo;
 
 public class GameScreen extends mayflower.World {
+    // Game Screens
     public enum Screen { TITLE, SELECT, EDIT, PAUSE, WIN, DEAD }
+    // Level Creator Pieces
     private enum Piece { BLOCK, START, FLAG, ERASER }
 
     private Screen screen;
@@ -20,6 +22,7 @@ public class GameScreen extends mayflower.World {
     private Sprite preview;
     private Piece dragging;
 
+    // Menu Setup
     public GameScreen() {
         this(Screen.TITLE, null);
     }
@@ -49,6 +52,7 @@ public class GameScreen extends mayflower.World {
         }
     }
 
+    // Menu Drawing
     static MayflowerImage loadBackground(String file) {
         MayflowerImage image = new MayflowerImage("images/backgrounds/" + file);
         image.scale(960, 640);
@@ -65,6 +69,7 @@ public class GameScreen extends mayflower.World {
         centerText(name, x + 125, y + 41, 20, Color.WHITE);
     }
 
+    // End and Pause Screens
     private void showResult() {
         setBackground(new MayflowerImage(960, 640, new Color(24, 24, 24)));
         String title = "Game Over";
@@ -92,6 +97,7 @@ public class GameScreen extends mayflower.World {
         button(back, 355, 350);
     }
 
+    // Menu Controls
     public void act() {
         if (screen == Screen.EDIT) {
             edit();
@@ -180,6 +186,7 @@ public class GameScreen extends mayflower.World {
         }
     }
 
+    // Manual Level Creation
     private void buildEditor() {
         String[] files = {
             "delhi-home.png",
@@ -222,6 +229,7 @@ public class GameScreen extends mayflower.World {
         return new Sprite(24, 24, Color.GRAY);
     }
 
+    // Drag Editor Pieces
     private void edit() {
         if (Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE)) {
             open(Screen.SELECT);
@@ -254,6 +262,7 @@ public class GameScreen extends mayflower.World {
         }
     }
 
+    // Place and Erase Pieces
     private void placePiece(int x, int y) {
         if (x < 0 || x >= 960 || y < 40 || y >= 560) {
             return;
@@ -305,6 +314,7 @@ public class GameScreen extends mayflower.World {
         }
     }
 
+    // Play Custom Level
     private void play() {
         if (start == null || flag == null) {
             showText("Place a start and a flag.", 16, 190, 25, Color.WHITE);

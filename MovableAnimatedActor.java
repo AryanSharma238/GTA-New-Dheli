@@ -7,8 +7,8 @@ public abstract class MovableAnimatedActor extends AnimatedActor {
         super(x, y, width, height);
     }
 
-    protected boolean walk(boolean left, boolean right, int speed,
-                           ArrayList<Block> blocks, World world) {
+    // Walk Left or Right
+    protected boolean walk(boolean left, boolean right, int speed, ArrayList<Block> blocks, World world) {
         int dx = 0;
         if (left && !right) {
             dx = -speed;
@@ -20,6 +20,7 @@ public abstract class MovableAnimatedActor extends AnimatedActor {
         return move(dx, blocks, world);
     }
 
+    // Facing Direction
     protected void setAnimation(Animation left, Animation right) {
         if (facingLeft) {
             setAnimation(left);

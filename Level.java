@@ -15,6 +15,7 @@ public class Level {
     int flagX;
     private Sprite flag;
 
+    // Level Setup
     public Level(int number) {
         this.number = number;
         customBlocks = null;
@@ -40,6 +41,7 @@ public class Level {
         background = scenery;
     }
 
+    // Add Level Actors
     public void build(World world, Player player) {
         blocks.clear();
         enemies.clear();
@@ -71,6 +73,7 @@ public class Level {
         world.addObject(player, startX, startY);
     }
 
+    // Scroll the Level
     public void show(int cameraX) {
         for (Block block : blocks) {
             block.show(cameraX);
@@ -95,6 +98,7 @@ public class Level {
         return player.getX() >= flagX && player.isOnGround();
     }
 
+    // Level 1: Lava
     private void buildLavaLevel() {
         int[][] platforms = {
             {0, 520, 400, 120},
@@ -116,6 +120,7 @@ public class Level {
         flagX = 3450;
     }
 
+    // Level 2: Street
     private void buildStreetLevel() {
         int[][] terrain = {
             {0, 550, 1000, 90},
@@ -143,6 +148,7 @@ public class Level {
         flagX = 4260;
     }
 
+    // Level 3: Rooftops
     private void buildRooftopLevel() {
         int[][] rooftops = {
             {0, 550, 440, 90},
@@ -164,6 +170,7 @@ public class Level {
         flagX = 3520;
     }
 
+    // Build the Tile Grid
     private void addBlocks(int[][] layout) {
         int[][] tiles = new int[128][900];
         for (int i = 0; i < layout.length; i++) {

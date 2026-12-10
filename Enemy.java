@@ -16,6 +16,7 @@ public class Enemy extends Actor {
 
     private int tick;
 
+    // Enemy Setup
     public Enemy(int x, int floorY) {
         super(x, floorY - 150, 62, 150);
         startX = x;
@@ -23,6 +24,7 @@ public class Enemy extends Actor {
         flat.scale(92, 25);
     }
 
+    // Patrol Movement
     public void act() {
         if (alive) {
             x += direction * 2;
@@ -39,11 +41,13 @@ public class Enemy extends Actor {
         return alive;
     }
 
+    // Stomp
     public void flatten() {
         alive = false;
         flattenedTicks = 24;
     }
 
+    // Enemy Animation
     public void show(int cameraX) {
         if (!alive) {
             if (flattenedTicks == 0) {

@@ -8,6 +8,7 @@ public class Animation {
 
     private int ticks;
 
+    // Load Frames
     public Animation(int frameRate, String[] files) {
         this.frameRate = frameRate;
         frames = new MayflowerImage[files.length];
@@ -17,6 +18,7 @@ public class Animation {
         }
     }
 
+    // Cycle Frames
     public void act() {
         ticks++;
         if (ticks == frameRate) {
@@ -25,6 +27,13 @@ public class Animation {
             if (currentFrame == frames.length) {
                 currentFrame = 0;
             }
+        }
+    }
+
+    // Face Left
+    public void mirror() {
+        for (MayflowerImage frame : frames) {
+            frame.mirrorHorizontally();
         }
     }
 

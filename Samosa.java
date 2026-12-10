@@ -7,6 +7,7 @@ public class Samosa extends Actor {
     private int tick;
     private boolean collected;
 
+    // Samosa Image
     public Samosa(int x, int y) {
         super(x, y, 44, 40);
         MayflowerImage image = new MayflowerImage("images/items/samosa.png");
@@ -14,6 +15,7 @@ public class Samosa extends Actor {
         setImage(image);
     }
 
+    // Float and Collect
     public void act() {
         tick++;
     }

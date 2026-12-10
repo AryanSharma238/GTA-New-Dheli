@@ -8,12 +8,14 @@ public class Player extends MovableAnimatedActor {
     public static final int WALK_SPEED = 6;
     public static final int BOOST_SPEED = 22;
 
-    private final Animation idle = loadAnimation("idle");
+    private final Animation idleRight = loadAnimation("idle");
+    private final Animation idleLeft = loadAnimation("idle");
     private final Animation walkRight = loadAnimation("walk_right");
     private final Animation walkLeft = loadAnimation("walk_left");
     private final Animation jumpRight = loadAnimation("jump_right");
     private final Animation jumpLeft = loadAnimation("jump_left");
 
+    // Player Animations
     private Animation loadAnimation(String name) {
         String[] files = new String[8];
         for (int i = 0; i < files.length; i++) {
@@ -24,6 +26,7 @@ public class Player extends MovableAnimatedActor {
 
     public Player(int x, int y) {
         super(x, y, WIDTH, HEIGHT);
+        idleLeft.mirror();
         place(x, y);
     }
 
@@ -31,6 +34,7 @@ public class Player extends MovableAnimatedActor {
         act(left, right, blocks, WALK_SPEED, null);
     }
 
+    // Player Movement
     public void act(boolean left, boolean right, ArrayList<Block> blocks, int speed, World world) {
 
         if (!walk(left, right, speed, blocks, world)) {
@@ -42,12 +46,13 @@ public class Player extends MovableAnimatedActor {
         } else if (left != right) {
             setAnimation(walkLeft, walkRight);
         } else {
-            setAnimation(idle);
+            setAnimation(idleLeft, idleRight);
         }
 
         super.act();
     }
 
+    // Jump and Bounce
     public void jump() {
         if (onGround) {
             setYSpeed(-19);
@@ -58,7 +63,7 @@ public class Player extends MovableAnimatedActor {
         placeAt(x, y);
         setYSpeed(0);
         faceRight();
-        setAnimation(idle);
+        setAnimation(idleRight);
         resetAnimation();
     }
 

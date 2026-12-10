@@ -1,9 +1,5 @@
 import java.util.ArrayList;
-import mayflower.Color;
-import mayflower.Keyboard;
-import mayflower.Mayflower;
-import mayflower.MayflowerImage;
-import mayflower.MouseInfo;
+import mayflower.*;
 
 public class World extends mayflower.World {
     private final Player player = new Player(120, 345);
@@ -11,7 +7,7 @@ public class World extends mayflower.World {
     private final GameScreen editor;
     private Hazards hazards;
     private int farthestX;
-
+    // World Setup
     public World(int number) {
         this(number, 5);
     }
@@ -47,7 +43,7 @@ public class World extends mayflower.World {
         }
         showLevel();
     }
-
+    // Controls and Results
     public void act() {
         if (openMenu()) {
             return;
@@ -86,7 +82,7 @@ public class World extends mayflower.World {
         }
         return pause;
     }
-
+    // Update the Level
     public void act(boolean left, boolean right) {
         if (hazards.isDead() || level.reachedFlag(player)) {
             return;
@@ -107,7 +103,7 @@ public class World extends mayflower.World {
             farthestX = Math.max(farthestX, Math.min(player.getX(), level.flagX));
         }
     }
-
+    // Camera, Hearts, and Score
     private void showLevel() {
         int cameraX = 0;
         if (!isCustom()) {

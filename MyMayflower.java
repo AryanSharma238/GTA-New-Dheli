@@ -5,6 +5,7 @@ public class MyMayflower extends Mayflower {
         super("GTA New Delhi", 960, 640);
     }
 
+    // Open the Title World
     public void init() {
         setFullScreen(false);
         setWorld(new GameScreen());

@@ -4,6 +4,7 @@ public abstract class Actor extends mayflower.Actor {
     private int width;
     private int height;
 
+    // Actor Setup
     public Actor(int x, int y, int width, int height) {
         placeAt(x, y);
         this.width = width;
@@ -35,6 +36,7 @@ public abstract class Actor extends mayflower.Actor {
         return getY() + height;
     }
 
+    // Collision Check
     public boolean touches(Actor other) {
         return touches(other.getX(), other.getY(), other.getWidth(), other.getHeight());
     }
@@ -44,6 +46,7 @@ public abstract class Actor extends mayflower.Actor {
                 && getY() < top + height && getBottom() > top;
     }
 
+    // Camera Position
     public void show(int cameraX) {
         setLocation(x - cameraX, getY());
     }
