@@ -2,42 +2,25 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 
-/**
- * One playable level: its blocks, enemies, samosas, the player, the camera,
- * health and score. A World is either one of the 3 built-in levels or a
- * custom level made in the Level Creator.
- */
 public class World extends mayflower.World {
-    // How long (in ticks) a samosa boost lasts, and how long the player is
-    // safe after taking damage. The game runs at about 60 ticks per second.
+
     public static final int BOOST_TICKS = 300, DAMAGE_TICKS = 90;
     private Player player = new Player(120, 345);
     private ArrayList<Block> blocks = new ArrayList<Block>();
     private ArrayList<Enemy> enemies = new ArrayList<Enemy>();
     private ArrayList<Samosa> samosas = new ArrayList<Samosa>();
     private BufferedImage background;
-    // cameraX: how far the view has scrolled right
-    // finishX: x position of the finish flag
-    // maxX: the furthest x the player has reached (used for score and progress)
+
     private int cameraX, level, finishX, health, boostTicks, damageTicks, maxX;
-    // resetCount goes up every time the player is moved back, so other code
-    // can tell that a reset happened during a frame
+
     private int resetCount, stompPoints;
     private boolean finished;
-    // Short safe period after bouncing out of lava
+
     private int rescueTicks;
-    // Only used by custom levels made in the Level Creator
+
     private ArrayList<Block> customBlocks;
     private Point customStart, customFlag;
 
-    /**
-     * Creates a custom level from the Level Creator.
-     *
-     * @param layout  the blocks the user placed
-     * @param start   where the player starts (feet position)
-     * @param flag    where the finish flag stands
-     * @param scenery the background picture
-     */
     public World(ArrayList<Block> layout, Point start, Point flag, BufferedImage scenery) {
         customBlocks = new ArrayList<Block>(layout);
         customStart = new Point(start);
@@ -46,24 +29,14 @@ public class World extends mayflower.World {
         restart();
     }
 
-    /**
-     * Returns true if this level was made in the Level Creator.
-     */
     public boolean isCustom() {
         return customBlocks != null;
     }
 
-    /**
-     * Creates built-in level 1, 2 or 3 with full health.
-     */
     public World(int level) {
         this(level, 5);
     }
 
-    /**
-     * Creates built-in level 1, 2 or 3 with the given number of hearts, so
-     * health can carry over from the previous level.
-     */
     public World(int level, int hearts) {
         this.level = level;
         background = GameRunner.loadImage(level == 1 ? "images/backgrounds/lava-quarry.png"
@@ -72,10 +45,6 @@ public class World extends mayflower.World {
         health = hearts;
     }
 
-    /**
-     * Rebuilds the level from scratch: puts back every block, enemy and
-     * samosa, refills health and clears score and timers.
-     */
     public void restart() {
         removeObjects(new ArrayList<mayflower.Actor>(getObjects()));
         blocks.clear();
@@ -108,9 +77,6 @@ public class World extends mayflower.World {
         respawn();
     }
 
-    /**
-     * Level 1: platforms over lava. Each row is {x, y, width, height}.
-     */
     private void buildLavaLevel() {
         int[][] platforms = {
             {0, 520, 400, 120}, {500, 480, 170, 40}, {780, 410, 180, 40},
@@ -125,10 +91,6 @@ public class World extends mayflower.World {
         finishX = 3450;
     }
 
-    /**
-     * Level 2: a Delhi street with gaps in the road and 3 enemies.
-     * Each row is {x, y, width, height}.
-     */
     private void buildStreetLevel() {
         int[][] terrain = {
             {0, 550, 1000, 90}, {1120, 550, 900, 90}, {2140, 550, 900, 90},
@@ -147,10 +109,6 @@ public class World extends mayflower.World {
         finishX = 4260;
     }
 
-    /**
-     * Level 3: jumping across rooftops at night with 2 enemies.
-     * Each row is {x, y, width, height}.
-     */
     private void buildRooftopLevel() {
         int[][] rooftops = {
             {0, 550, 440, 90}, {535, 470, 210, 90}, {850, 395, 200, 75},
@@ -166,9 +124,6 @@ public class World extends mayflower.World {
         finishX = 3520;
     }
 
-    /**
-     * Turns each {x, y, width, height} row of the 2D array into a Block.
-     */
     private void addBlocks(int[][] layout) {
         String[][] tiles = new String[128][900];
         for (int[] block : layout) {
@@ -187,9 +142,6 @@ public class World extends mayflower.World {
         }
     }
 
-    /**
-     * Moves the player back to the start of the level without rebuilding it.
-     */
     private void respawn() {
         if (isCustom()) {
             player.place(customStart.x, customStart.y - Player.HEIGHT);
@@ -208,19 +160,13 @@ public class World extends mayflower.World {
         act(left, right);
     }
 
-    /**
-     * Runs one frame of the game: updates timers and enemies, moves the
-     * player, checks what the player is touching and updates progress.
-     * Stops early whenever the player is reset or dies, so nothing else
-     * happens in the same frame.
-     */
     public void act(boolean left, boolean right) {
         if (finished || isDead()) {
             return;
         }
         updateActors();
         int beforeReset = resetCount;
-        // Enemies may have walked into the player before the player moved
+
         if (checkContacts(player.getBottom(), false)) {
             return;
         }
@@ -235,9 +181,6 @@ public class World extends mayflower.World {
         updateProgress();
     }
 
-    /**
-     * Counts down every timer and moves samosas and enemies.
-     */
     private void updateActors() {
         if (rescueTicks > 0) {
             rescueTicks--;
@@ -256,21 +199,16 @@ public class World extends mayflower.World {
         }
     }
 
-    /**
-     * Records how far the player has gone, scrolls the camera and checks
-     * whether the player reached the finish.
-     */
     private void updateProgress() {
         maxX = Math.max(maxX, Math.min(player.getX(), finishX));
         if (isCustom()) {
-            // Custom levels fit on one screen, so they only need to touch the flag
+
             Rectangle goal = new Rectangle(customFlag.x, customFlag.y - 128, 45, 128);
             if (player.getBounds().intersects(goal)) {
                 finished = true;
             }
         } else {
-            // Keep the player about 320 pixels from the left edge of the
-            // screen, without scrolling past the start or the end of the level
+
             cameraX = Math.max(0, Math.min(player.getX() - 320, finishX - 760));
             if (player.getX() >= finishX && player.isOnGround()) {
                 finished = true;
@@ -278,14 +216,6 @@ public class World extends mayflower.World {
         }
     }
 
-    /**
-     * Checks everything the player is touching: samosas, falling off the
-     * level and enemies.
-     *
-     * @param oldBottom where the player's feet were before this step
-     * @param falling   true if the player is moving down this step
-     * @return true if the player was reset or bounced, so the caller should stop
-     */
     public boolean checkContacts(int oldBottom, boolean falling) {
         Rectangle body = player.getBounds();
         collectSamosas(body);
@@ -295,9 +225,6 @@ public class World extends mayflower.World {
         return checkEnemies(body, oldBottom, falling);
     }
 
-    /**
-     * Collects any samosa the player touches and starts the speed boost.
-     */
     private void collectSamosas(Rectangle body) {
         for (Samosa samosa : samosas) {
             if (!samosa.isCollected() && body.intersects(samosa.getBounds())) {
@@ -307,14 +234,6 @@ public class World extends mayflower.World {
         }
     }
 
-    /**
-     * Handles falling. In the lava level, touching the lava bounces the
-     * player back out without damage. In other levels, falling off the
-     * bottom costs a heart (unless boosted) and sends the player back to
-     * the start.
-     *
-     * @return true if the player was moved
-     */
     private boolean checkFall() {
         if (level == 1 && player.getBottom() > 580) {
             if (!isPowered()) health--;
@@ -334,15 +253,6 @@ public class World extends mayflower.World {
         return false;
     }
 
-    /**
-     * Checks every enemy the player overlaps. If the player was falling and
-     * their feet were above the enemy's head before this step, it counts as
-     * a stomp: the enemy is flattened and the player bounces. Any other touch
-     * costs a heart, unless the player is boosted or still safe from a
-     * recent hit.
-     *
-     * @return true if the player bounced or died
-     */
     private boolean checkEnemies(Rectangle body, int oldBottom, boolean falling) {
         for (Enemy enemy : enemies) {
             if (!enemy.isAlive() || !body.intersects(enemy.getBounds())) {
@@ -365,18 +275,13 @@ public class World extends mayflower.World {
         return false;
     }
 
-    /**
-     * Rescues the player from the lava by finding the platform closest to
-     * where they fell and bouncing them up onto it.
-     */
     private void bounceFromLava() {
         int center = player.getX() + Player.WIDTH / 2;
         Rectangle nearest = null;
         int best = Integer.MAX_VALUE;
         for (Block block : blocks) {
             Rectangle surface = block.getBounds();
-            // The closest spot on this platform where the player could stand
-            // (clamp the player's center to the platform's usable width)
+
             int landing = Math.max(surface.x + Player.WIDTH / 2,
                     Math.min(center, surface.x + surface.width - Player.WIDTH / 2));
             int distance = Math.abs(landing - center);
@@ -385,7 +290,7 @@ public class World extends mayflower.World {
                 best = distance;
             }
         }
-        // Keep the player's x inside the chosen platform
+
         int x = Math.max(nearest.x, Math.min(player.getX(), nearest.x + nearest.width - Player.WIDTH));
         player.place(x, nearest.y - Player.HEIGHT);
         player.bounce(nearest.y);
@@ -398,14 +303,10 @@ public class World extends mayflower.World {
         return health <= 0;
     }
 
-    /**
-     * Draws the background, then everything in the level shifted by the
-     * camera, then the HUD on top (which does not scroll).
-     */
     public void draw(Graphics2D g) {
         g.drawImage(background, 0, 0, 960, 640, null);
         if (level == 3) {
-            // Dark blue tint to make the rooftop level look like night
+
             g.setColor(new Color(15, 25, 61, 110));
             g.fillRect(0, 0, 960, 640);
         }
@@ -422,10 +323,6 @@ public class World extends mayflower.World {
         drawHud(g);
     }
 
-    /**
-     * Draws the lava (level 1) or the road strip (levels 2 and 3) along the
-     * bottom of the screen.
-     */
     private void drawGround(Graphics2D scene) {
         if (level == 1) {
             scene.setColor(new Color(157, 49, 23));
@@ -436,10 +333,6 @@ public class World extends mayflower.World {
         }
     }
 
-    /**
-     * Draws blocks, samosas, enemies and the player. A yellow glow shows the
-     * boost, and the player blinks after taking damage or a lava rescue.
-     */
     private void drawActors(Graphics2D scene) {
         for (Block block : blocks) {
             block.draw(scene);
@@ -454,7 +347,7 @@ public class World extends mayflower.World {
             scene.setColor(new Color(255, 207, 65, 90));
             scene.fillRoundRect(player.getX() - 10, player.getY() - 8, 66, 191, 30, 30);
         }
-        // Skip drawing on some frames to make the player blink
+
         boolean damageVisible = damageTicks == 0 || damageTicks % 10 < 6;
         boolean rescueVisible = rescueTicks == 0 || rescueTicks % 8 < 4;
         if (damageVisible && rescueVisible) {
@@ -462,9 +355,6 @@ public class World extends mayflower.World {
         }
     }
 
-    /**
-     * Draws the finish flag with its pole bottom at (x, floor).
-     */
     static void drawFlag(Graphics2D g, int x, int floor) {
         g.setColor(new Color(35, 35, 35));
         g.fillRect(x, floor - 128, 5, 128);
@@ -473,9 +363,6 @@ public class World extends mayflower.World {
                       new int[] {floor - 128, floor - 111, floor - 94}, 3);
     }
 
-    /**
-     * Draws the top bar: hearts, progress bar, score and pause button.
-     */
     private void drawHud(Graphics2D g) {
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, 960, 36);
@@ -487,14 +374,10 @@ public class World extends mayflower.World {
         g.setFont(new Font("Dialog", Font.PLAIN, 14));
         g.drawString((int) (100 * getProgress()) + "%", 575, 23);
         g.drawString("Score " + getScore(), 760, 23);
-        // Small triangle used as the pause button
+
         g.fillPolygon(new int[] {923, 935, 923}, new int[] {10, 18, 26}, 3);
     }
 
-    /**
-     * Draws 5 hearts: red for health left, gray for health lost. Each heart
-     * is two circles on top of a triangle.
-     */
     private void drawHearts(Graphics2D g) {
         for (int i = 0; i < 5; i++) {
             int x = 14 + i * 24, y = 10;
@@ -521,16 +404,10 @@ public class World extends mayflower.World {
         return health;
     }
 
-    /**
-     * Score is the furthest distance travelled plus points for stomped enemies.
-     */
     public int getScore() {
         return maxX - (isCustom() ? customStart.x : 120) + stompPoints;
     }
 
-    /**
-     * Returns how far through the level the player is, from 0.0 to 1.0.
-     */
     public double getProgress() {
         if (finished) {
             return 1;
@@ -559,10 +436,6 @@ public class World extends mayflower.World {
         return finishX;
     }
 
-    /**
-     * The getters below return copies, so outside code can't change the
-     * level's own lists.
-     */
     public ArrayList<Block> getBlocks() {
         return new ArrayList<Block>(blocks);
     }

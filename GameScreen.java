@@ -1,39 +1,31 @@
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
 import javax.swing.*;
 import java.util.ArrayList;
 
-/**
- * The main game panel. It runs the game loop, decides which screen is
- * showing (title, level select, playing, paused, win, game over or Level
- * Creator), draws it, and handles all keyboard and mouse input.
- */
-public class GameScreen extends JPanel
-        implements ActionListener, KeyListener, MouseListener, MouseMotionListener, FocusListener {
-    // Every screen the game can show
+public class GameScreen extends JPanel {
+
     private enum Screen { TITLE, SELECT, PLAY, PAUSE, WIN, DEAD, EDIT }
 
     private Screen screen = Screen.TITLE;
     private World world;
-    // keys[k] is true while key k is held down
+
     private boolean[] keys = new boolean[600];
-    // A blocked key is ignored until it is released, so a key held through
-    // a screen change doesn't act again on the new screen
+
     private boolean[] blockedKeys = new boolean[600];
 
-    // The pieces that can be dragged from the Level Creator's palette
     private enum Piece { BLOCK, START, FLAG, ERASER }
 
     private Piece dragging;
     private Point cursor, start, flag;
     private BufferedImage editorBackground;
     private String editorMessage = "";
-    // The palette starts at this y; the area above it is the building grid
+
     private static final int PALETTE_Y = 560;
-    // Size of one grid cell in the Level Creator, in pixels
+
     private static final int TILE = 40;
-    // The Level Creator grid: each cell is null, "platform" or "floor"
+
     private String[][] tiles = new String[PALETTE_Y / TILE][960 / TILE];
     private BufferedImage titleImage = GameRunner.loadImage("images/backgrounds/delhi-home.png");
 
@@ -41,17 +33,12 @@ public class GameScreen extends JPanel
         setPreferredSize(new Dimension(960, 640));
     }
 
-    /**
-     * The game loop, called by Mayflower every frame. While playing, it
-     * updates the world and switches to the win or game over screen when
-     * the level ends. It always redraws the screen.
-     */
-    public void actionPerformed(ActionEvent event) {
+    public void act() {
         if (screen == Screen.PLAY) {
             int resets = world.getResetCount();
             world.act(keys[KeyEvent.VK_A] || keys[KeyEvent.VK_LEFT],
                       keys[KeyEvent.VK_D] || keys[KeyEvent.VK_RIGHT]);
-            // After a respawn, make the player press the keys again
+
             if (world.getResetCount() != resets) {
                 clearInput();
             }
@@ -64,9 +51,6 @@ public class GameScreen extends JPanel
         repaint();
     }
 
-    /**
-     * Draws whichever screen is currently showing.
-     */
     protected void paintComponent(Graphics graphics) {
         super.paintComponent(graphics);
         Graphics2D g = (Graphics2D) graphics.create();
@@ -84,7 +68,7 @@ public class GameScreen extends JPanel
         } else if (screen == Screen.DEAD) {
             drawDeath(g);
         } else {
-            // PLAY or PAUSE: draw the level, then the pause menu on top if paused
+
             world.draw(g);
             if (screen == Screen.PAUSE) {
                 drawPause(g);
@@ -97,9 +81,6 @@ public class GameScreen extends JPanel
         g.dispose();
     }
 
-    /**
-     * Draws the title screen.
-     */
     private void drawTitle(Graphics2D g) {
         g.drawImage(titleImage, 0, 0, 960, 640, null);
         g.setColor(new Color(0, 0, 0, 195));
@@ -109,9 +90,6 @@ public class GameScreen extends JPanel
         text(g, "Press Space to start", 615, 19, Color.WHITE);
     }
 
-    /**
-     * Draws the level select screen.
-     */
     private void drawSelect(Graphics2D g) {
         g.setColor(new Color(24, 24, 24));
         g.fillRect(0, 0, 960, 640);
@@ -122,9 +100,6 @@ public class GameScreen extends JPanel
         button(g, 355, 390, "Level Creator");
     }
 
-    /**
-     * Opens the Level Creator with an empty grid and a random background.
-     */
     private void openCreator() {
         tiles = new String[PALETTE_Y / TILE][960 / TILE];
         start = null;
@@ -137,10 +112,6 @@ public class GameScreen extends JPanel
         changeScreen(Screen.EDIT);
     }
 
-    /**
-     * Draws the Level Creator: grid lines, placed blocks, the start marker,
-     * the flag and the palette.
-     */
     private void drawEditor(Graphics2D g) {
         g.drawImage(editorBackground, 0, 0, 960, 640, null);
         g.setColor(new Color(0, 0, 0, 65));
@@ -163,10 +134,6 @@ public class GameScreen extends JPanel
         drawEditorControls(g);
     }
 
-    /**
-     * Draws the top bar (Play button and messages), the palette, and the
-     * piece being dragged.
-     */
     private void drawEditorControls(Graphics2D g) {
         g.setColor(Color.BLACK);
         g.fillRect(0, 0, 960, TILE);
@@ -181,9 +148,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Draws the 4 palette pieces with their labels, one every 240 pixels.
-     */
     private void drawPalette(Graphics2D g) {
         String[] labels = {"Block", "Start", "Flag", "Eraser"};
         Piece[] pieces = Piece.values();
@@ -196,9 +160,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Draws a small icon for a palette piece centered at (x, y).
-     */
     private void drawPiece(Graphics2D g, Piece piece, int x, int y) {
         if (piece == Piece.BLOCK) {
             g.setColor(new Color(120, 126, 130));
@@ -213,7 +174,7 @@ public class GameScreen extends JPanel
             g.fillPolygon(new int[] {x - 6, x + 12, x - 6},
                           new int[] {y - 13, y - 6, y + 1}, 3);
         } else {
-            // Eraser
+
             g.setColor(new Color(230, 106, 126));
             g.fillRect(x - 12, y - 7, 24, 14);
             g.setColor(Color.WHITE);
@@ -221,21 +182,17 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Places the dragged piece in the grid cell under (x, y). Drops outside
-     * the grid are ignored.
-     */
     private void dropPiece(int x, int y) {
         if (x < 0 || x >= 960 || y < TILE || y >= PALETTE_Y) {
             return;
         }
-        // Snap the mouse position to a grid cell
+
         int column = x / TILE;
         int row = y / TILE;
         int tileX = column * TILE;
         int tileY = row * TILE;
         if (dragging == Piece.START) {
-            // Start and flag store the bottom of the cell (where feet stand)
+
             start = new Point(Math.min(tileX, 960 - Player.WIDTH), tileY + TILE);
         } else if (dragging == Piece.FLAG) {
             flag = new Point(tileX + 10, tileY + TILE);
@@ -247,12 +204,6 @@ public class GameScreen extends JPanel
         editorMessage = "";
     }
 
-    /**
-     * Erases whatever is under the mouse: the start marker, the flag, or a
-     * block. Blocks can be wider than one cell, so every block in the row
-     * that starts at or left of the clicked cell is checked to see if it
-     * reaches that cell.
-     */
     private void erasePiece(int x, int y, int row, int column) {
         if (start != null) {
             Rectangle box = new Rectangle(start.x, start.y - Player.HEIGHT, Player.WIDTH, Player.HEIGHT);
@@ -281,10 +232,6 @@ public class GameScreen extends JPanel
         return blocks;
     }
 
-    /**
-     * Starts playing the level built in the Level Creator. It needs a start
-     * and a flag first.
-     */
     private void playCustom() {
         if (start == null || flag == null) {
             editorMessage = "Place a start and a flag.";
@@ -295,9 +242,6 @@ public class GameScreen extends JPanel
         changeScreen(Screen.PLAY);
     }
 
-    /**
-     * Restarts the level the player just lost.
-     */
     private void retry() {
         if (world.isCustom()) {
             playCustom();
@@ -306,9 +250,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Draws the pause menu over the frozen level.
-     */
     private void drawPause(Graphics2D g) {
         g.setColor(new Color(0, 0, 0, 170));
         g.fillRect(0, 0, 960, 640);
@@ -319,9 +260,6 @@ public class GameScreen extends JPanel
         button(g, 355, 350, world.isCustom() ? "Creator" : "Home");
     }
 
-    /**
-     * Draws the win screen. Finishing level 3 shows "You Win".
-     */
     private void drawWin(Graphics2D g) {
         if (world.isCustom()) {
             drawResult(g, "Level complete", "Creator");
@@ -332,16 +270,10 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Draws the lose screen.
-     */
     private void drawDeath(Graphics2D g) {
         drawResult(g, "Game Over", "Retry");
     }
 
-    /**
-     * Draws a result box over the level with a title and two buttons.
-     */
     private void drawResult(Graphics2D g, String title, String next) {
         world.draw(g);
         g.setColor(new Color(0, 0, 0, 225));
@@ -351,10 +283,6 @@ public class GameScreen extends JPanel
         button(g, 355, 350, "Home");
     }
 
-    /**
-     * Goes on from the win screen: back to the creator, back to level select
-     * after the last level, or on to the next level keeping current health.
-     */
     private void advance() {
         if (world.isCustom()) {
             changeScreen(Screen.EDIT);
@@ -365,9 +293,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Draws a 250 x 65 button with centered text.
-     */
     private void button(Graphics2D g, int x, int y, String words) {
         g.setColor(new Color(42, 42, 42));
         g.fillRect(x, y, 250, 65);
@@ -376,19 +301,12 @@ public class GameScreen extends JPanel
         g.drawString(words, x + (250 - g.getFontMetrics().stringWidth(words)) / 2, y + 41);
     }
 
-    /**
-     * Draws bold text centered across the screen at height y.
-     */
     private void text(Graphics2D g, String words, int y, int size, Color color) {
         g.setFont(new Font("SansSerif", Font.BOLD, size));
         g.setColor(color);
         g.drawString(words, (960 - g.getFontMetrics().stringWidth(words)) / 2, y);
     }
 
-    /**
-     * Lets go of every key and blocks keys that are still held until they
-     * are released.
-     */
     private void clearInput() {
         for (int i = 0; i < keys.length; i++) {
             blockedKeys[i] = blockedKeys[i] || keys[i];
@@ -396,9 +314,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Switches to another screen, clearing input so keys don't carry over.
-     */
     private void changeScreen(Screen next) {
         clearInput();
         screen = next;
@@ -408,22 +323,13 @@ public class GameScreen extends JPanel
         startLevel(level, 5);
     }
 
-    /**
-     * Builds and starts a built-in level with the given hearts.
-     */
     private void startLevel(int level, int hearts) {
         world = new World(level, hearts);
         world.act(false, false);
         changeScreen(Screen.PLAY);
     }
 
-    /**
-     * Handles a key press. Holding a key down repeats the event, so a key
-     * that is already down (or blocked) is ignored. That way one press means
-     * one jump. What each key does depends on the current screen.
-     */
-    public void keyPressed(KeyEvent event) {
-        int key = event.getKeyCode();
+    public void keyPressed(int key) {
         if (key < 0 || key >= keys.length || blockedKeys[key] || keys[key]) {
             return;
         }
@@ -480,27 +386,18 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Marks the key as released and unblocks it.
-     */
-    public void keyReleased(KeyEvent event) {
-        int key = event.getKeyCode();
+    public void keyReleased(int key) {
         if (key >= 0 && key < keys.length) {
             keys[key] = false;
             blockedKeys[key] = false;
         }
     }
 
-    /**
-     * Sends a mouse click to the handler for the current screen.
-     */
-    public void mousePressed(MouseEvent event) {
-        requestFocusInWindow();
-        int x = event.getX(), y = event.getY();
+    public void mousePressed(int x, int y) {
         if (screen == Screen.SELECT) {
             clickSelect(x, y);
         } else if (screen == Screen.EDIT) {
-            clickEditor(event);
+            clickEditor(x, y);
         } else if (screen == Screen.PLAY) {
             clickPlay(x, y);
         } else if (screen == Screen.PAUSE) {
@@ -510,9 +407,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Level select: the 3 level buttons and the Level Creator button.
-     */
     private void clickSelect(int x, int y) {
         if (y >= 240 && y < 305) {
             if (x >= 85 && x < 335) {
@@ -527,23 +421,15 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Level Creator: the Play button, or picking up a piece from the
-     * palette. Each palette piece takes up 240 pixels of width.
-     */
-    private void clickEditor(MouseEvent event) {
-        int x = event.getX(), y = event.getY();
+    private void clickEditor(int x, int y) {
         if (y < TILE && x >= 840) {
             playCustom();
         } else if (y >= PALETTE_Y && x >= 0 && x < 960) {
             dragging = Piece.values()[x / 240];
-            cursor = event.getPoint();
+            cursor = new Point(x, y);
         }
     }
 
-    /**
-     * While playing: the pause arrow, or "Creator" in a custom level.
-     */
     private void clickPlay(int x, int y) {
         if (y < 0 || y >= 36) {
             return;
@@ -555,9 +441,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Pause menu: Continue, or Home/Creator.
-     */
     private void clickPause(int x, int y) {
         if (x < 355 || x > 605) {
             return;
@@ -573,9 +456,6 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Win or Game Over screen: Next/Retry, or Home.
-     */
     private void clickResult(int x, int y) {
         if (x < 355 || x >= 605) {
             return;
@@ -591,67 +471,23 @@ public class GameScreen extends JPanel
         }
     }
 
-    /**
-     * Pauses the game automatically if the window loses focus, so the
-     * player doesn't keep running while the user is clicked away.
-     */
-    public void focusLost(FocusEvent event) {
-        pauseForFocusLoss();
-    }
-
     void pauseForFocusLoss() {
         clearInput();
-        if (screen == Screen.PLAY) {
-            changeScreen(Screen.PAUSE);
-        }
+        if (screen == Screen.PLAY) changeScreen(Screen.PAUSE);
     }
 
-    public void focusGained(FocusEvent event) {
-    }
-
-    /**
-     * Returns the current screen's name (used by the tests).
-     */
-    public String getScreenName() {
-        return screen.name();
-    }
-
-    public World getWorld() {
-        return world;
-    }
-
-    public void keyTyped(KeyEvent event) {
-    }
-
-    public void mouseClicked(MouseEvent event) {
-    }
-
-    /**
-     * Drops the dragged piece when the mouse button is released.
-     */
-    public void mouseReleased(MouseEvent event) {
+    public void mouseReleased(int x, int y) {
         if (screen == Screen.EDIT && dragging != null) {
-            dropPiece(event.getX(), event.getY());
+            dropPiece(x, y);
         }
         dragging = null;
         cursor = null;
     }
 
-    /**
-     * Makes the dragged piece follow the mouse.
-     */
-    public void mouseDragged(MouseEvent event) {
+    public void mouseDragged(int x, int y) {
         if (dragging != null) {
-            cursor = event.getPoint();
+            cursor = new Point(x, y);
         }
     }
 
-    public void mouseMoved(MouseEvent event) {
-    }
-
-    public void mouseEntered(MouseEvent event) {
-    }
-
-    public void mouseExited(MouseEvent event) {
-    }
 }

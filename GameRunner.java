@@ -1,48 +1,24 @@
+import mayflower.MayflowerImage;
 import java.awt.AlphaComposite;
 import java.awt.Polygon;
 import java.awt.RenderingHints;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 
-/**
- * Starts the game and holds shared helper methods for loading and drawing
- * images.
- */
 public class GameRunner {
-    /**
-     * Opens a 960 x 640 window and puts the game panel inside it. The window
-     * is built on Swing's event thread, as Swing requires.
-     */
+
     public static void main(String[] args) {
         new MyMayflower();
     }
 
     static BufferedImage loadImage(String path) {
-        try {
-            BufferedImage image = ImageIO.read(new File(path));
-            if (image == null) {
-                throw new IOException("Unsupported image");
-            }
-            return image;
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot load " + path + ". Run from the repository folder.", e);
-        }
+        return new MayflowerImage(path).getBufferedImage();
     }
 
-    /**
-     * Finds where the character's feet are in a sprite image. Scans rows
-     * from the bottom up and returns the first row that has a mostly solid
-     * pixel (alpha above 32). This lets every frame be drawn standing on the
-     * ground, even though each picture has a different amount of empty space
-     * underneath.
-     */
     static int findFeet(BufferedImage image) {
         for (int y = image.getHeight() - 1; y >= 0; y--) {
             for (int x = 0; x < image.getWidth(); x++) {
-                // The top 8 bits of an ARGB pixel are its alpha (opacity)
+
                 if ((image.getRGB(x, y) >>> 24) > 32) {
                     return y + 1;
                 }
@@ -51,13 +27,9 @@ public class GameRunner {
         return image.getHeight();
     }
 
-    /**
-     * Draws a player sprite scaled down to 175 pixels tall. The image's
-     * center column (170) goes at x and its feet row goes at y.
-     */
     static void drawSprite(Graphics2D g, BufferedImage image, int imageFeet, int x, int y) {
         double scale = 175.0 / 264;
-        // Draw on a copy of g so translate/scale don't affect anything else
+
         Graphics2D sprite = (Graphics2D) g.create();
         sprite.translate(x - 170 * scale, y - imageFeet * scale);
         sprite.scale(scale, scale);
@@ -65,9 +37,6 @@ public class GameRunner {
         sprite.dispose();
     }
 
-    // Outline points (x1, y1, x2, y2, ...) tracing Mr. Bell's body in each of
-    // his 4 walking frames. They are used to cut him out of the background
-    // of the original images.
     private static final int[][] OUTLINES = {
         {
             53, 9, 61, 6, 70, 6, 76, 9, 79, 15, 79, 25, 75, 33, 84, 37,
@@ -101,12 +70,6 @@ public class GameRunner {
         }
     };
 
-    /**
-     * Loads Mr. Bell's 4 walking frames and removes their backgrounds.
-     * For each frame, the outline polygon is filled in first. Then the image
-     * is drawn with the SrcIn rule, which keeps only the pixels that land
-     * inside that polygon, so everything outside the body becomes transparent.
-     */
     static BufferedImage[] loadBellFrames() {
         BufferedImage[] cutouts = new BufferedImage[4];
         for (int frame = 0; frame < cutouts.length; frame++) {
@@ -117,7 +80,6 @@ public class GameRunner {
             mask.setRenderingHint(
                     RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            // Build the body shape from the outline points
             Polygon outline = new Polygon();
             int[] points = OUTLINES[frame];
             for (int i = 0; i < points.length; i += 2) {
@@ -125,7 +87,6 @@ public class GameRunner {
             }
             mask.fillPolygon(outline);
 
-            // Paint the picture only where the polygon was filled
             mask.setComposite(AlphaComposite.SrcIn);
             mask.drawImage(source, 0, 0, null);
             mask.dispose();
