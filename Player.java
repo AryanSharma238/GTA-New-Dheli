@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import mayflower.*;
 
 public class Player extends MovableAnimatedActor {
 
@@ -28,10 +29,6 @@ public class Player extends MovableAnimatedActor {
         super(x, y, WIDTH, HEIGHT);
         idleLeft.mirror();
         place(x, y);
-    }
-
-    public void act(boolean left, boolean right, ArrayList<Block> blocks) {
-        act(left, right, blocks, WALK_SPEED, null);
     }
 
     // Player Movement

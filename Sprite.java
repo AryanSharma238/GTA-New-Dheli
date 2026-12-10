@@ -1,5 +1,4 @@
-import mayflower.Color;
-import mayflower.MayflowerImage;
+import mayflower.*;
 
 public class Sprite extends mayflower.Actor {
     // Sprite Images

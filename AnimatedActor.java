@@ -1,3 +1,5 @@
+import mayflower.*;
+
 public abstract class AnimatedActor extends GravityActor {
 
     private Animation animation;

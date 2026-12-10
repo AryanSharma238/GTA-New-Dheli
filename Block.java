@@ -1,5 +1,4 @@
-import mayflower.Color;
-import mayflower.MayflowerImage;
+import mayflower.*;
 
 public class Block extends Actor {
     // Block Image

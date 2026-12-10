@@ -1,3 +1,5 @@
+import mayflower.*;
+
 public class Hazards {
     private static final int BOOST_TICKS = 300;
     private static final int DAMAGE_TICKS = 90;

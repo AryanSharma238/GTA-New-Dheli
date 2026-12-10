@@ -1,4 +1,4 @@
-import mayflower.Mayflower;
+import mayflower.*;
 
 public class MyMayflower extends Mayflower {
     public MyMayflower() {

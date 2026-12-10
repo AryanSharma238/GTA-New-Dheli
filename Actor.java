@@ -1,3 +1,5 @@
+import mayflower.*;
+
 public abstract class Actor extends mayflower.Actor {
     protected int x;
     protected int y;

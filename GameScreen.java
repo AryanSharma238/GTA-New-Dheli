@@ -1,13 +1,9 @@
 import java.util.ArrayList;
-import mayflower.Color;
-import mayflower.Keyboard;
-import mayflower.Mayflower;
-import mayflower.MayflowerImage;
-import mayflower.MouseInfo;
+import mayflower.*;
 
 public class GameScreen extends mayflower.World {
     // Game Screens
-    public enum Screen { TITLE, SELECT, EDIT, PAUSE, WIN, DEAD }
+    public enum Screen { TITLE, SELECT, EDIT, WIN, DEAD }
     // Level Creator Pieces
     private enum Piece { BLOCK, START, FLAG, ERASER }
 
@@ -69,20 +65,13 @@ public class GameScreen extends mayflower.World {
         centerText(name, x + 125, y + 41, 20, Color.WHITE);
     }
 
-    // End and Pause Screens
+    // End Screens
     private void showResult() {
         setBackground(new MayflowerImage(960, 640, new Color(24, 24, 24)));
         String title = "Game Over";
         String next = "Retry";
-        String back = "Home";
 
-        if (screen == Screen.PAUSE) {
-            title = "Paused";
-            next = "Continue";
-            if (level.isCustom()) {
-                back = "Creator";
-            }
-        } else if (screen == Screen.WIN) {
+        if (screen == Screen.WIN) {
             title = "Level complete";
             next = "Next Level";
             if (level.isCustom()) {
@@ -94,7 +83,7 @@ public class GameScreen extends mayflower.World {
         }
         centerText(title, 480, 247, 36, Color.WHITE);
         button(next, 355, 270);
-        button(back, 355, 350);
+        button("Home", 355, 350);
     }
 
     // Menu Controls
@@ -144,11 +133,7 @@ public class GameScreen extends mayflower.World {
     }
 
     private void result() {
-        if (screen == Screen.PAUSE) {
-            if (Mayflower.isKeyPressed(Keyboard.KEY_P) || Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE)) {
-                Mayflower.setWorld(level);
-            }
-        } else if (Mayflower.isKeyPressed(Keyboard.KEY_SPACE)) {
+        if (Mayflower.isKeyPressed(Keyboard.KEY_SPACE)) {
             next();
         } else if (Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE)) {
             open(Screen.TITLE);
@@ -162,19 +147,13 @@ public class GameScreen extends mayflower.World {
             if (y >= 270 && y < 335) {
                 next();
             } else if (y >= 350 && y < 415) {
-                if (screen == Screen.PAUSE && level.isCustom()) {
-                    Mayflower.setWorld(level.getEditor());
-                } else {
-                    open(Screen.TITLE);
-                }
+                open(Screen.TITLE);
             }
         }
     }
 
     private void next() {
-        if (screen == Screen.PAUSE) {
-            Mayflower.setWorld(level);
-        } else if (screen == Screen.DEAD) {
+        if (screen == Screen.DEAD) {
             level.restart();
             Mayflower.setWorld(level);
         } else if (level.isCustom()) {

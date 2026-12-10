@@ -1,4 +1,4 @@
-import mayflower.MayflowerImage;
+import mayflower.*;
 
 public class Enemy extends Actor {
 

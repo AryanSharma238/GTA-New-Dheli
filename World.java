@@ -37,7 +37,7 @@ public class World extends mayflower.World {
         hazards = new Hazards(level, player, hearts);
         farthestX = level.startX;
         addObject(new Sprite(960, 36, Color.BLACK), 0, 0);
-        showText("▶", 19, 928, 24, Color.WHITE);
+        showText("Home", 14, 910, 23, Color.WHITE);
         if (isCustom()) {
             showText("Creator", 14, 855, 23, Color.WHITE);
         }
@@ -45,11 +45,8 @@ public class World extends mayflower.World {
     }
     // Controls and Results
     public void act() {
-        if (openMenu()) {
+        if (leaveLevel()) {
             return;
-        }
-        if (Mayflower.isKeyPressed(Keyboard.KEY_R)) {
-            restart();
         }
         if (Mayflower.isKeyPressed(Keyboard.KEY_UP)) {
             player.jump();
@@ -65,22 +62,23 @@ public class World extends mayflower.World {
         }
     }
 
-    private boolean openMenu() {
-        boolean pause = Mayflower.isKeyPressed(Keyboard.KEY_P)
-                || Mayflower.isKeyPressed(Keyboard.KEY_ESCAPE);
-        if (Mayflower.mousePressed(null)) {
-            MouseInfo mouse = Mayflower.getMouseInfo();
-            if (mouse.getY() < 36 && mouse.getX() >= 904) {
-                pause = true;
-            } else if (isCustom() && mouse.getY() < 36 && mouse.getX() >= 828) {
-                Mayflower.setWorld(editor);
-                return true;
-            }
+    private boolean leaveLevel() {
+        if (!Mayflower.mousePressed(null)) {
+            return false;
         }
-        if (pause) {
-            Mayflower.setWorld(new GameScreen(GameScreen.Screen.PAUSE, this));
+        MouseInfo mouse = Mayflower.getMouseInfo();
+        if (mouse.getY() < 0 || mouse.getY() >= 36) {
+            return false;
         }
-        return pause;
+        if (mouse.getX() >= 904) {
+            Mayflower.setWorld(new GameScreen());
+            return true;
+        }
+        if (isCustom() && mouse.getX() >= 828) {
+            Mayflower.setWorld(editor);
+            return true;
+        }
+        return false;
     }
     // Update the Level
     public void act(boolean left, boolean right) {

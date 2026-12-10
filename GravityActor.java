@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import mayflower.*;
 
 public abstract class GravityActor extends Actor {
 
@@ -41,7 +42,7 @@ public abstract class GravityActor extends Actor {
         if (x < 0) {
             return true;
         }
-        return world != null && world.isCustom() && x + getWidth() > 960;
+        return world.isCustom() && x + getWidth() > 960;
     }
 
     // Fall and Land
@@ -86,7 +87,7 @@ public abstract class GravityActor extends Actor {
     }
 
     private boolean touchHazard(World world, int oldBottom, boolean falling) {
-        return world != null && world.checkContacts(oldBottom, falling);
+        return world.checkContacts(oldBottom, falling);
     }
 
     // Solid Blocks

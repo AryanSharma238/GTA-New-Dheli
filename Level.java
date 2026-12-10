@@ -1,6 +1,5 @@
 import java.util.ArrayList;
-import mayflower.Color;
-import mayflower.MayflowerImage;
+import mayflower.*;
 
 public class Level {
     final int number;

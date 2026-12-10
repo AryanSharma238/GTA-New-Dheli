@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import mayflower.*;
 
 public abstract class MovableAnimatedActor extends AnimatedActor {
     private boolean facingLeft;
