@@ -66,7 +66,7 @@ public class Hazards {
         for (Samosa samosa : level.samosas) {
             if (!samosa.isCollected() && player.touches(samosa)) {
                 samosa.collect();
-                bonus += 50;
+                bonus += 500;
                 boostTicks = BOOST_TICKS;
             }
         }
