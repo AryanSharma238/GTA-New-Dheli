@@ -6,8 +6,6 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
-import javax.swing.JFrame;
-import javax.swing.SwingUtilities;
 
 /**
  * Starts the game and holds shared helper methods for loading and drawing
@@ -19,23 +17,9 @@ public class GameRunner {
      * is built on Swing's event thread, as Swing requires.
      */
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("GTA New Delhi");
-            MyMayflower game = new MyMayflower();
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setContentPane(game);
-            frame.pack();
-            frame.setResizable(false);
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-            game.requestFocusInWindow();
-        });
+        new MyMayflower();
     }
 
-    /**
-     * Loads an image file. Stops the game with a clear message if the file is
-     * missing, which usually means the game was run from the wrong folder.
-     */
     static BufferedImage loadImage(String path) {
         try {
             BufferedImage image = ImageIO.read(new File(path));

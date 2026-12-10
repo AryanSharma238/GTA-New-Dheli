@@ -7,7 +7,7 @@ import java.util.ArrayList;
  * health and score. A World is either one of the 3 built-in levels or a
  * custom level made in the Level Creator.
  */
-public class World {
+public class World extends mayflower.World {
     // How long (in ticks) a samosa boost lasts, and how long the player is
     // safe after taking damage. The game runs at about 60 ticks per second.
     public static final int BOOST_TICKS = 300, DAMAGE_TICKS = 90;
@@ -77,6 +77,7 @@ public class World {
      * samosa, refills health and clears score and timers.
      */
     public void restart() {
+        removeObjects(new ArrayList<mayflower.Actor>(getObjects()));
         blocks.clear();
         enemies.clear();
         samosas.clear();
@@ -90,6 +91,11 @@ public class World {
         } else {
             buildRooftopLevel();
         }
+
+        for (Block block : blocks) addObject(block, block.getX(), block.getY());
+        for (Enemy enemy : enemies) addObject(enemy, enemy.getX(), enemy.getY());
+        for (Samosa samosa : samosas) addObject(samosa, samosa.getX(), samosa.getY());
+        addObject(player, player.getX(), player.getY());
 
         health = 5;
         maxX = isCustom() ? customStart.x : 120;
@@ -164,9 +170,20 @@ public class World {
      * Turns each {x, y, width, height} row of the 2D array into a Block.
      */
     private void addBlocks(int[][] layout) {
-        for (int row = 0; row < layout.length; row++) {
-            int[] tile = layout[row];
-            blocks.add(new Block(tile[0], tile[1], tile[2], tile[3]));
+        String[][] tiles = new String[128][900];
+        for (int[] block : layout) {
+            tiles[block[1] / 5][block[0] / 5] = block[2] + " " + block[3];
+        }
+
+        for (int col = 0; col < tiles[0].length; col++) {
+            for (int row = 0; row < tiles.length; row++) {
+                String tile = tiles[row][col];
+                if (tile == null) continue;
+                String[] size = tile.split(" ");
+                int width = Integer.parseInt(size[0]);
+                int height = Integer.parseInt(size[1]);
+                blocks.add(new Block(col * 5, row * 5, width, height));
+            }
         }
     }
 
@@ -182,6 +199,13 @@ public class World {
         boostTicks = 0;
         cameraX = 0;
         resetCount++;
+    }
+
+    @Override
+    public void act() {
+        boolean left = mayflower.Mayflower.isKeyDown(java.awt.event.KeyEvent.VK_LEFT);
+        boolean right = mayflower.Mayflower.isKeyDown(java.awt.event.KeyEvent.VK_RIGHT);
+        act(left, right);
     }
 
     /**

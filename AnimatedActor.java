@@ -21,6 +21,7 @@ public abstract class AnimatedActor extends GravityActor {
         if (animation != next) {
             animation = next;
             animation.reset();
+            setImage(animation.getFrame());
         }
     }
 
@@ -37,6 +38,7 @@ public abstract class AnimatedActor extends GravityActor {
     @Override
     public void act() {
         animation.act();
+        if (getImage() != animation.getFrame()) setImage(animation.getFrame());
     }
 
     /**

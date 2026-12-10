@@ -1,12 +1,12 @@
 import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
+import mayflower.MayflowerImage;
 
 /**
  * A looping list of image frames. Each frame is shown for a set number of
  * ticks before moving to the next one.
  */
 public class Animation {
-    private BufferedImage[] frames;
+    private MayflowerImage[] frames;
     // For each frame, the row where the character's feet are, so every frame
     // can be drawn standing on the same spot
     private int[] feet;
@@ -24,12 +24,12 @@ public class Animation {
      */
     public Animation(int frameRate, String[] files) {
         this.frameRate = frameRate;
-        frames = new BufferedImage[files.length];
+        frames = new MayflowerImage[files.length];
         feet = new int[files.length];
 
         for (int i = 0; i < files.length; i++) {
-            frames[i] = GameRunner.loadImage(files[i]);
-            feet[i] = GameRunner.findFeet(frames[i]);
+            frames[i] = new MayflowerImage(files[i]);
+            feet[i] = GameRunner.findFeet(frames[i].getBufferedImage());
         }
     }
 
@@ -60,7 +60,11 @@ public class Animation {
      * Draws the current frame so it is centered on centerX with its feet
      * on feetY.
      */
+    public MayflowerImage getFrame() {
+        return frames[currentFrame];
+    }
+
     public void draw(Graphics2D g, int centerX, int feetY) {
-        GameRunner.drawSprite(g, frames[currentFrame], feet[currentFrame], centerX, feetY);
+        GameRunner.drawSprite(g, frames[currentFrame].getBufferedImage(), feet[currentFrame], centerX, feetY);
     }
 }

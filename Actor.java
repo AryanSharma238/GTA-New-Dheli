@@ -6,7 +6,7 @@ import java.awt.Rectangle;
  * blocks and items. Every Actor has a position (its top-left corner) and a
  * fixed size that is used for collision checks.
  */
-public abstract class Actor {
+public abstract class Actor extends mayflower.Actor {
     // Top-left corner of the actor, in world pixels
     protected int x, y;
     // Size of the actor's hitbox, which never changes after it is created
@@ -27,6 +27,11 @@ public abstract class Actor {
     public void setLocation(int x, int y) {
         this.x = x;
         this.y = y;
+    }
+
+    @Override
+    public void setLocation(double x, double y) {
+        setLocation((int) x, (int) y);
     }
 
     public int getX() {

@@ -36,24 +36,24 @@ public class GameLogicTest {
 
     // Helpers that fake keyboard and mouse events
 
-    private static void press(MyMayflower game, int key) {
+    private static void press(GameScreen game, int key) {
         game.keyPressed(new KeyEvent(game, KeyEvent.KEY_PRESSED, 0, 0, key, KeyEvent.CHAR_UNDEFINED));
     }
 
-    private static void release(MyMayflower game, int key) {
+    private static void release(GameScreen game, int key) {
         game.keyReleased(new KeyEvent(game, KeyEvent.KEY_RELEASED, 0, 0, key, KeyEvent.CHAR_UNDEFINED));
     }
 
-    private static void tap(MyMayflower game, int key) {
+    private static void tap(GameScreen game, int key) {
         press(game, key);
         release(game, key);
     }
 
-    private static void click(MyMayflower game, int x, int y) {
+    private static void click(GameScreen game, int x, int y) {
         game.mousePressed(new MouseEvent(game, MouseEvent.MOUSE_PRESSED, 0, 0, x, y, 1, false));
     }
 
-    private static void drag(MyMayflower game, int fromX, int fromY, int x, int y) {
+    private static void drag(GameScreen game, int fromX, int fromY, int x, int y) {
         click(game, fromX, fromY);
         game.mouseReleased(new MouseEvent(game, MouseEvent.MOUSE_RELEASED, 0, 0, x, y, 1, false));
     }
@@ -301,7 +301,7 @@ public class GameLogicTest {
      * Menus, the Level Creator, pausing, focus loss and moving between levels.
      */
     private static void inputAndMenus() throws Exception {
-        MyMayflower g = new MyMayflower(false);
+        GameScreen g = new GameScreen();
         g.setSize(960, 640);
         check(g.getScreenName().equals("TITLE"), "Home screen");
         tap(g, KeyEvent.VK_SPACE);
@@ -442,7 +442,7 @@ public class GameLogicTest {
      */
     private static void render(String folder) throws Exception {
         new File(folder).mkdirs();
-        MyMayflower game = new MyMayflower(false);
+        GameScreen game = new GameScreen();
         game.setSize(960, 640);
         save(game, folder + "/title.png");
         tap(game, KeyEvent.VK_SPACE);
@@ -462,7 +462,7 @@ public class GameLogicTest {
     /**
      * Draws the game into an image and writes it to a PNG file.
      */
-    private static void save(MyMayflower game, String path) throws Exception {
+    private static void save(GameScreen game, String path) throws Exception {
         BufferedImage image = new BufferedImage(960, 640, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
         game.paint(g);
