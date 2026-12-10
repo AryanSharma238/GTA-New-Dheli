@@ -95,7 +95,7 @@ public abstract class GravityActor extends Actor {
         return false;
     }
 
-    protected void launch(double speed) {
+    protected void setYSpeed(double speed) {
         ySpeed = speed;
         remainder = 0;
         onGround = false;

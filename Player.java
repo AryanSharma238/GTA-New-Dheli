@@ -50,24 +50,20 @@ public class Player extends MovableAnimatedActor {
 
     public void jump() {
         if (onGround) {
-            launch(-19);
+            setYSpeed(-19);
         }
     }
 
     public void place(int x, int y) {
         placeAt(x, y);
-        launch(0);
+        setYSpeed(0);
         faceRight();
         setAnimation(idle);
         resetAnimation();
     }
 
-    public void reset() {
-        place(120, 520 - HEIGHT);
-    }
-
     public void bounce(int top) {
         placeAt(x, top - HEIGHT);
-        launch(-13);
+        setYSpeed(-13);
     }
 }
