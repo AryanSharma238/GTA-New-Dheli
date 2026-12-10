@@ -210,25 +210,21 @@ public class MyMayflower extends JPanel implements ActionListener, KeyListener, 
     }
 
     private void drawWin(Graphics2D g) {
-        world.draw(g);
-        g.setColor(new Color(0, 0, 0, 225));
-        g.fillRect(280, 185, 400, 255);
-        String title = "Level complete";
-        if (world.getLevel() == 3) title = "You Win";
-        text(g, title, 247, 36, Color.WHITE);
-        String next = "Next Level";
-        if (world.isCustom()) next = "Creator";
-        else if (world.getLevel() == 3) next = "Level Select";
-        button(g, 355, 270, next);
-        button(g, 355, 350, "Home");
+        if (world.isCustom()) drawResult(g, "Level complete", "Creator");
+        else if (world.getLevel() == 3) drawResult(g, "You Win", "Level Select");
+        else drawResult(g, "Level complete", "Next Level");
     }
 
     private void drawDeath(Graphics2D g) {
+        drawResult(g, "Game Over", "Retry");
+    }
+
+    private void drawResult(Graphics2D g, String title, String next) {
         world.draw(g);
         g.setColor(new Color(0, 0, 0, 225));
         g.fillRect(280, 185, 400, 255);
-        text(g, "Game Over", 247, 36, Color.WHITE);
-        button(g, 355, 270, "Retry");
+        text(g, title, 247, 36, Color.WHITE);
+        button(g, 355, 270, next);
         button(g, 355, 350, "Home");
     }
 
